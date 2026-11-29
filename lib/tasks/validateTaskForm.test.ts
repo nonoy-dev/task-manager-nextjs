@@ -13,7 +13,8 @@ const validValues: TaskFormValues = {
   status: "todo",
   priority: "medium",
   dueDate: "2026-06-20",
-  tags: "work",
+  tags: ["work"],
+  tagDraft: "",
   projectId: "",
 };
 
@@ -46,7 +47,7 @@ describe("validateFormValues", () => {
     expect(
       validateFormValues({
         ...validValues,
-        tags: "a".repeat(TAGS_MAX_LENGTH + 1),
+        tags: ["a".repeat(TAGS_MAX_LENGTH + 1)],
       }).tags,
     ).toBe(`タグは${TAGS_MAX_LENGTH}文字以内で入力してください`);
     expect(

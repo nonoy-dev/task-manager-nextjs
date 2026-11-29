@@ -24,12 +24,12 @@ describe("mapApiValidationErrors", () => {
       mapApiValidationErrors({
         title: ["can't be blank"],
         description: ["is too long (maximum is 300 characters)"],
-        tags: ["is too long (maximum is 50 characters)"],
+        tags: ["is too long (maximum is 20 characters)"],
       }),
     ).toEqual({
       title: "タイトルは必須です",
       description: "説明は300文字以内で入力してください",
-      tags: "タグは50文字以内で入力してください",
+      tags: "タグは20文字以内で入力してください",
     });
   });
 

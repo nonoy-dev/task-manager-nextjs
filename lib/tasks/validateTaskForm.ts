@@ -8,13 +8,15 @@ import { z } from "zod";
 
 export { todayDateString };
 
-export type TaskFormValues = TaskMutationInput;
+export type TaskFormValues = TaskMutationInput & {
+  tagDraft: string;
+};
 
 export type TaskFormErrors = Partial<Record<keyof TaskFormValues, string>>;
 
 export const TITLE_MAX_LENGTH = 50;
 export const DESCRIPTION_MAX_LENGTH = 300;
-export const TAGS_MAX_LENGTH = 50;
+export const TAGS_MAX_LENGTH = 20;
 
 export type ValidateFormOptions = {
   allowPastDueDate?: boolean;
@@ -38,7 +40,12 @@ const taskFormFieldsSchema = z.object({
   status: taskStatusSchema,
   priority: taskPrioritySchema,
   dueDate: z.string(),
-  tags: z.string().refine((value) => value.length <= TAGS_MAX_LENGTH, {
+  tags: z.array(
+    z.string().refine((value) => value.length <= TAGS_MAX_LENGTH, {
+      error: `タグは${TAGS_MAX_LENGTH}文字以内で入力してください`,
+    }),
+  ),
+  tagDraft: z.string().refine((value) => value.length <= TAGS_MAX_LENGTH, {
     error: `タグは${TAGS_MAX_LENGTH}文字以内で入力してください`,
   }),
   projectId: z.string(),
@@ -66,11 +73,11 @@ function formErrorsFromZod(error: z.ZodError): TaskFormErrors {
   const errors: TaskFormErrors = {};
 
   for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key !== "string" || errors[key as keyof TaskFormValues]) {
+    const rawKey = issue.path[0] === "tagDraft" ? "tags" : issue.path[0];
+    if (typeof rawKey !== "string" || errors[rawKey as keyof TaskFormValues]) {
       continue;
     }
-    errors[key as keyof TaskFormValues] = issue.message;
+    errors[rawKey as keyof TaskFormValues] = issue.message;
   }
 
   return errors;

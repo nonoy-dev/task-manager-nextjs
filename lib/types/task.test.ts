@@ -16,7 +16,7 @@ const sampleDto: TaskDto = {
   status: "todo",
   priority: "medium",
   due_date: "2026-06-16",
-  tags: "work, urgent",
+  tags: ["work", "urgent"],
   project_id: null,
   project: null,
   created_at: "2026-01-01T00:00:00.000Z",
@@ -62,7 +62,7 @@ describe("tasksFromDto", () => {
         ...sampleDto,
         id: 2,
         title: "メモ",
-        tags: null,
+        tags: [],
       },
     ];
 
@@ -95,6 +95,10 @@ describe("parseTaskListResponse", () => {
     per_page: 20,
     total: 1,
     total_pages: 1,
+    tag_counts: [
+      { name: "work", count: 2 },
+      { name: "urgent", count: 1 },
+    ],
   };
 
   it("returns validated tasks and meta", () => {
@@ -118,6 +122,7 @@ describe("parseTaskListResponse", () => {
           per_page: 20,
           total: 0,
           total_pages: 0,
+          tag_counts: [],
         },
       }),
     ).toEqual({
@@ -127,6 +132,7 @@ describe("parseTaskListResponse", () => {
         per_page: 20,
         total: 0,
         total_pages: 0,
+        tag_counts: [],
       },
     });
   });

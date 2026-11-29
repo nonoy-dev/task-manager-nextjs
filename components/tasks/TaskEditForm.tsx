@@ -20,9 +20,9 @@ import {
   TASK_PRIORITY_OPTIONS,
   TASK_STATUS_OPTIONS,
 } from "@/lib/tasks/taskLabels";
+import { normalizeTagList } from "@/lib/tasks/suggestTags";
 import {
   DESCRIPTION_MAX_LENGTH,
-  TAGS_MAX_LENGTH,
   TITLE_MAX_LENGTH,
   todayDateString,
   validateFormValues,
@@ -31,17 +31,24 @@ import {
 } from "@/lib/tasks/validateTaskForm";
 import { valuesFromTask } from "@/lib/tasks/valuesFromTask";
 import type { Task } from "@/lib/types/task";
+import { TaskTagsField } from "./TaskTagsField";
 
 type TaskEditFormProps = {
   task: Task;
   projects?: readonly { id: number; name: string }[];
+  existingTags?: readonly string[];
 };
 
-export function TaskEditForm({ task, projects = [] }: TaskEditFormProps) {
+export function TaskEditForm({
+  task,
+  projects = [],
+  existingTags = [],
+}: TaskEditFormProps) {
   const router = useRouter();
-  const [values, setValues] = useState<TaskFormValues>(() =>
-    valuesFromTask(task),
-  );
+  const [values, setValues] = useState<TaskFormValues>(() => ({
+    ...valuesFromTask(task),
+    tagDraft: "",
+  }));
   const projectOptions = projectSelectOptions(projects);
   const [errors, setErrors] = useState<TaskFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -50,7 +57,16 @@ export function TaskEditForm({ task, projects = [] }: TaskEditFormProps) {
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const nextErrors = validateFormValues(values, { allowPastDueDate: true });
+    const nextValues = {
+      ...values,
+      tags: normalizeTagList([...values.tags, values.tagDraft]),
+      tagDraft: "",
+    };
+    setValues(nextValues);
+
+    const nextErrors = validateFormValues(nextValues, {
+      allowPastDueDate: true,
+    });
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -61,7 +77,7 @@ export function TaskEditForm({ task, projects = [] }: TaskEditFormProps) {
     setIsSubmitting(true);
 
     try {
-      await updateTask(task.id, values);
+      await updateTask(task.id, nextValues);
       router.push("/");
     } catch (error) {
       if (isTaskFieldValidationError(error)) {
@@ -146,14 +162,13 @@ export function TaskEditForm({ task, projects = [] }: TaskEditFormProps) {
           }}
         />
 
-        <FormTextField
-          label="タグ（カンマ区切り）"
-          value={values.tags}
-          maxLength={TAGS_MAX_LENGTH}
-          placeholder="work,urgent"
+        <TaskTagsField
+          tags={values.tags}
+          draft={values.tagDraft}
+          existingTags={existingTags}
           error={errors.tags}
-          onChange={(tags) => {
-            setValues((prev) => ({ ...prev, tags }));
+          onChange={({ tags, draft }) => {
+            setValues((prev) => ({ ...prev, tags, tagDraft: draft }));
             setErrors((prev) => ({ ...prev, tags: undefined }));
           }}
         />

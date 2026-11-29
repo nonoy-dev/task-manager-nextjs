@@ -22,7 +22,7 @@ const taskDtoSchema = z.object({
   status: taskStatusSchema,
   priority: taskPrioritySchema,
   due_date: z.string().nullable(),
-  tags: z.string().nullable(),
+  tags: z.array(z.string()),
   project_id: z.number().nullable(),
   project: taskProjectSchema,
   created_at: z.string(),
@@ -33,12 +33,20 @@ export type TaskDto = z.infer<typeof taskDtoSchema>;
 
 const taskDtoListSchema = z.array(taskDtoSchema);
 
+const taskTagCountSchema = z.object({
+  name: z.string(),
+  count: z.number().int().positive(),
+});
+
 const taskListMetaSchema = z.object({
   page: z.number().int().positive(),
   per_page: z.number().int().positive(),
   total: z.number().int().nonnegative(),
   total_pages: z.number().int().nonnegative(),
+  tag_counts: z.array(taskTagCountSchema),
 });
+
+export type TaskTagCount = z.infer<typeof taskTagCountSchema>;
 
 const taskListResponseSchema = z.object({
   tasks: taskDtoListSchema,
@@ -102,14 +110,6 @@ export type Task = {
   updatedAt: string;
 };
 
-function parseTagList(raw: string | null): string[] {
-  if (raw == null || !raw.trim()) return [];
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 export function taskFromDto(dto: TaskDto): Task {
   return {
     id: dto.id,
@@ -118,7 +118,7 @@ export function taskFromDto(dto: TaskDto): Task {
     status: dto.status,
     priority: dto.priority,
     dueDate: dto.due_date,
-    tagList: parseTagList(dto.tags),
+    tagList: dto.tags,
     projectId: dto.project_id,
     project: dto.project,
     createdAt: dto.created_at,
