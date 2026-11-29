@@ -17,7 +17,7 @@ export type TaskMutationInput = {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: string;
-  tags: string;
+  tags: string[];
   projectId: string;
 };
 
@@ -59,7 +59,7 @@ export function taskMutationBody(input: TaskMutationInput) {
       status: input.status,
       priority: input.priority,
       due_date: input.dueDate.trim() || null,
-      tags: input.tags.trim() || null,
+      tags: input.tags,
       project_id: projectId === "" ? null : Number(projectId),
     },
   };

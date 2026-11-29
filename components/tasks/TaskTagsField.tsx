@@ -3,23 +3,25 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { fieldClass, labelClass } from "@/components/shared/form";
 import { TAGS_MAX_LENGTH } from "@/lib/tasks/validateTaskForm";
-import {
-  joinTagsInput,
-  lastTagParts,
-  replaceLastTag,
-  suggestTags,
-} from "@/lib/tasks/suggestTags";
+import { suggestTags } from "@/lib/tasks/suggestTags";
+
+type TaskTagsValue = {
+  tags: string[];
+  draft: string;
+};
 
 type TaskTagsFieldProps = {
-  value: string;
-  onChange: (value: string) => void;
+  tags: readonly string[];
+  draft: string;
+  onChange: (value: TaskTagsValue) => void;
   existingTags?: readonly string[];
   error?: string;
   maxLength?: number;
 };
 
 export function TaskTagsField({
-  value,
+  tags,
+  draft,
   onChange,
   existingTags = [],
   error,
@@ -34,23 +36,23 @@ export function TaskTagsField({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [listDismissed, setListDismissed] = useState(false);
 
-  const { completed, draft } = lastTagParts(value);
-  const suggestions = listDismissed ? [] : suggestTags(value, existingTags);
+  const suggestions = listDismissed ? [] : suggestTags(tags, draft, existingTags);
   const suggestionKey = suggestions.join("\0");
-  const draftMaxLength = Math.max(
-    0,
-    maxLength - joinTagsInput(completed, "").length,
-  );
+  const tagsKey = tags.join("\0");
   const describedBy = [hintId, error ? errorId : null].filter(Boolean).join(" ");
 
   useEffect(() => {
     allowHoverHighlightRef.current = false;
     setActiveIndex(-1);
-  }, [value, suggestionKey]);
+  }, [tagsKey, draft, suggestionKey]);
+
+  function emit(nextTags: readonly string[], nextDraft: string) {
+    onChange({ tags: [...nextTags], draft: nextDraft });
+  }
 
   function applySuggestion(tag: string) {
     ignoreDraftRef.current = draft;
-    onChange(replaceLastTag(value, tag));
+    emit([...tags, tag], "");
     setListDismissed(true);
     setActiveIndex(-1);
   }
@@ -69,7 +71,7 @@ export function TaskTagsField({
     setActiveIndex(-1);
 
     if (!nextDraft.includes(",")) {
-      onChange(joinTagsInput(completed, nextDraft));
+      emit(tags, nextDraft);
       return;
     }
 
@@ -79,12 +81,14 @@ export function TaskTagsField({
       .slice(0, -1)
       .map((part) => part.trim())
       .filter((part) => part.length > 0);
-    onChange(joinTagsInput([...completed, ...confirmed], trailingDraft));
+    emit([...tags, ...confirmed], trailingDraft);
   }
 
   function removeChip(index: number) {
-    const nextCompleted = completed.filter((_, i) => i !== index);
-    onChange(joinTagsInput(nextCompleted, draft));
+    emit(
+      tags.filter((_, i) => i !== index),
+      draft,
+    );
     inputRef.current?.focus();
   }
 
@@ -94,7 +98,7 @@ export function TaskTagsField({
       return false;
     }
     ignoreDraftRef.current = draft;
-    onChange(joinTagsInput([...completed, tag], ""));
+    emit([...tags, tag], "");
     setListDismissed(true);
     setActiveIndex(-1);
     return true;
@@ -105,9 +109,9 @@ export function TaskTagsField({
       return;
     }
 
-    if (event.key === "Backspace" && draft.length === 0 && completed.length > 0) {
+    if (event.key === "Backspace" && draft.length === 0 && tags.length > 0) {
       event.preventDefault();
-      removeChip(completed.length - 1);
+      removeChip(tags.length - 1);
       return;
     }
 
@@ -160,7 +164,7 @@ export function TaskTagsField({
         className={`${fieldClass(Boolean(error))} flex flex-wrap items-center gap-1.5`}
         onClick={() => inputRef.current?.focus()}
       >
-        {completed.map((tag, index) => (
+        {tags.map((tag, index) => (
           <span
             key={`${tag}-${index}`}
             className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-2 py-0.5 text-sm"
@@ -185,8 +189,8 @@ export function TaskTagsField({
           type="text"
           className="min-w-[8rem] flex-1 border-0 bg-transparent p-0 text-sm outline-none"
           value={draft}
-          maxLength={draftMaxLength}
-          placeholder={completed.length === 0 ? "work,urgent" : undefined}
+          maxLength={maxLength}
+          placeholder={tags.length === 0 ? "work,urgent" : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           onChange={(event) => handleDraftChange(event.target.value)}

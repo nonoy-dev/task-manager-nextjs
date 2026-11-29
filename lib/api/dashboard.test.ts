@@ -29,7 +29,7 @@ const sampleTask = {
   status: "todo" as const,
   priority: "high" as const,
   due_date: "2026-09-19",
-  tags: null,
+  tags: [],
   project_id: null,
   project: null,
   created_at: "2026-07-14T00:00:00.000Z",

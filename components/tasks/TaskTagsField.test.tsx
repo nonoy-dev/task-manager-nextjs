@@ -8,17 +8,24 @@ import { TaskTagsField } from "./TaskTagsField";
 
 function ControlledTagsField({
   existingTags,
-  initialValue = "",
+  initialTags = [],
+  initialDraft = "",
 }: {
   existingTags: readonly string[];
-  initialValue?: string;
+  initialTags?: string[];
+  initialDraft?: string;
 }) {
-  const [value, setValue] = useState(initialValue);
+  const [tags, setTags] = useState(initialTags);
+  const [draft, setDraft] = useState(initialDraft);
   return (
     <TaskTagsField
-      value={value}
+      tags={tags}
+      draft={draft}
       existingTags={existingTags}
-      onChange={setValue}
+      onChange={({ tags: nextTags, draft: nextDraft }) => {
+        setTags(nextTags);
+        setDraft(nextDraft);
+      }}
     />
   );
 }
@@ -46,7 +53,7 @@ describe("TaskTagsField", () => {
   it("shows confirmed tags as chips and keeps only the draft in the input", () => {
     render(
       <ControlledTagsField
-        initialValue="work,urgent,"
+        initialTags={["work", "urgent"]}
         existingTags={["work", "urgent"]}
       />,
     );
@@ -61,7 +68,8 @@ describe("TaskTagsField", () => {
 
     render(
       <ControlledTagsField
-        initialValue="a,ur"
+        initialTags={["a"]}
+        initialDraft="ur"
         existingTags={["work", "urgent"]}
       />,
     );
@@ -162,7 +170,7 @@ describe("TaskTagsField", () => {
 
     render(
       <ControlledTagsField
-        initialValue="work,urgent,"
+        initialTags={["work", "urgent"]}
         existingTags={["work", "urgent"]}
       />,
     );

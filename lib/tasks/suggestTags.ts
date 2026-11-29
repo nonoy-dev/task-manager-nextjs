@@ -1,35 +1,11 @@
 const DEFAULT_LIMIT = 5;
 
-export function lastTagParts(tagsInput: string): {
-  completed: string[];
-  draft: string;
-} {
-  const parts = tagsInput.split(",");
-  const draft = parts.at(-1) ?? "";
-  const completed = parts
-    .slice(0, -1)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-
-  return { completed, draft };
-}
-
-export function joinTagsInput(
+export function suggestTags(
   completed: readonly string[],
   draft: string,
-): string {
-  if (completed.length === 0) {
-    return draft;
-  }
-  return `${completed.join(",")},${draft}`;
-}
-
-export function suggestTags(
-  tagsInput: string,
   existingTags: readonly string[],
   limit: number = DEFAULT_LIMIT,
 ): string[] {
-  const { completed, draft } = lastTagParts(tagsInput);
   const query = draft.trim();
   if (query.length === 0) {
     return [];
@@ -49,23 +25,18 @@ export function suggestTags(
     .slice(0, limit);
 }
 
-export function replaceLastTag(tagsInput: string, suggestion: string): string {
-  const { completed } = lastTagParts(tagsInput);
-  return joinTagsInput([...completed, suggestion], "");
-}
-
-export function normalizeTagsInput(tagsInput: string): string {
+export function normalizeTagList(tags: readonly string[]): string[] {
   const seen = new Set<string>();
-  const tags: string[] = [];
+  const normalized: string[] = [];
 
-  for (const part of tagsInput.split(",")) {
+  for (const part of tags) {
     const tag = part.trim().toLowerCase();
     if (tag.length === 0 || seen.has(tag)) {
       continue;
     }
     seen.add(tag);
-    tags.push(tag);
+    normalized.push(tag);
   }
 
-  return tags.join(",");
+  return normalized;
 }

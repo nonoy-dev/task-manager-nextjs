@@ -26,7 +26,7 @@ const sampleInput = {
   status: "todo" as const,
   priority: "medium" as const,
   dueDate: "",
-  tags: "",
+  tags: [],
   projectId: "",
 };
 
@@ -107,7 +107,7 @@ describe("task API fetch errors", () => {
         status: "todo",
         priority: "medium",
         due_date: null,
-        tags: null,
+        tags: [],
         project_id: null,
         project: null,
         created_at: "2026-07-14T00:00:00.000Z",
@@ -135,7 +135,7 @@ describe("task API fetch errors", () => {
         status: "todo",
         priority: "medium",
         due_date: null,
-        tags: null,
+        tags: [],
         project_id: null,
         project: null,
         created_at: "2026-07-14T00:00:00.000Z",
@@ -188,7 +188,7 @@ describe("task API fetch errors", () => {
             status: "todo",
             priority: "medium",
             due_date: null,
-            tags: null,
+            tags: [],
             project_id: null,
             project: null,
             created_at: "2026-07-14T00:00:00.000Z",
@@ -214,7 +214,7 @@ describe("task API fetch errors", () => {
           status: "todo",
           priority: "medium",
           due_date: null,
-          tags: null,
+          tags: [],
           project_id: null,
           project: null,
           created_at: "2026-07-14T00:00:00.000Z",
@@ -241,7 +241,7 @@ describe("taskMutationBody", () => {
         status: "todo",
         priority: "medium",
         dueDate: "2026-06-20",
-        tags: "work,urgent",
+        tags: ["work", "urgent"],
         projectId: "3",
       }),
     ).toEqual({
@@ -251,13 +251,13 @@ describe("taskMutationBody", () => {
         status: "todo",
         priority: "medium",
         due_date: "2026-06-20",
-        tags: "work,urgent",
+        tags: ["work", "urgent"],
         project_id: 3,
       },
     });
   });
 
-  it("converts blank optional fields to null", () => {
+  it("converts blank text fields to null and keeps tags as an array", () => {
     expect(
       taskMutationBody({
         title: "メモ",
@@ -265,7 +265,7 @@ describe("taskMutationBody", () => {
         status: "done",
         priority: "low",
         dueDate: "",
-        tags: "",
+        tags: [],
         projectId: "",
       }),
     ).toEqual({
@@ -275,7 +275,7 @@ describe("taskMutationBody", () => {
         status: "done",
         priority: "low",
         due_date: null,
-        tags: null,
+        tags: [],
         project_id: null,
       },
     });

@@ -16,7 +16,7 @@ const sampleDto: TaskDto = {
   status: "todo",
   priority: "medium",
   due_date: "2026-06-16",
-  tags: "work, urgent",
+  tags: ["work", "urgent"],
   project_id: null,
   project: null,
   created_at: "2026-01-01T00:00:00.000Z",
@@ -62,7 +62,7 @@ describe("tasksFromDto", () => {
         ...sampleDto,
         id: 2,
         title: "メモ",
-        tags: null,
+        tags: [],
       },
     ];
 
