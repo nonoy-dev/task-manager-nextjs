@@ -52,7 +52,12 @@ RSpec.describe Task, type: :model do
       create(:task, user: user, tag_names: %w[work])
       create(:task, user: other, tag_names: %w[work])
 
-      expect(Tag.where(name: "work").count).to eq(2)
+      user_tag = user.tags.find_by!(name: "work")
+      other_tag = other.tags.find_by!(name: "work")
+
+      expect(user.tags.where(name: "work").count).to eq(1)
+      expect(other.tags.where(name: "work").count).to eq(1)
+      expect(user_tag.id).not_to eq(other_tag.id)
     end
 
     it "rejects a second tag with the same name for one user" do

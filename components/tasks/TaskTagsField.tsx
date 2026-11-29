@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { fieldClass, labelClass } from "@/components/shared/form";
 import { TAGS_MAX_LENGTH } from "@/lib/tasks/validateTaskForm";
 import { suggestTags } from "@/lib/tasks/suggestTags";
@@ -37,14 +37,14 @@ export function TaskTagsField({
   const [listDismissed, setListDismissed] = useState(false);
 
   const suggestions = listDismissed ? [] : suggestTags(tags, draft, existingTags);
-  const suggestionKey = suggestions.join("\0");
-  const tagsKey = tags.join("\0");
+  const highlightedIndex =
+    activeIndex >= 0 && activeIndex < suggestions.length ? activeIndex : -1;
   const describedBy = [hintId, error ? errorId : null].filter(Boolean).join(" ");
 
-  useEffect(() => {
+  function clearSuggestionHighlight() {
     allowHoverHighlightRef.current = false;
     setActiveIndex(-1);
-  }, [tagsKey, draft, suggestionKey]);
+  }
 
   function emit(nextTags: readonly string[], nextDraft: string) {
     onChange({ tags: [...nextTags], draft: nextDraft });
@@ -54,7 +54,7 @@ export function TaskTagsField({
     ignoreDraftRef.current = draft;
     emit([...tags, tag], "");
     setListDismissed(true);
-    setActiveIndex(-1);
+    clearSuggestionHighlight();
   }
 
   function handleDraftChange(nextDraft: string) {
@@ -67,8 +67,7 @@ export function TaskTagsField({
     }
 
     setListDismissed(false);
-    allowHoverHighlightRef.current = false;
-    setActiveIndex(-1);
+    clearSuggestionHighlight();
 
     if (!nextDraft.includes(",")) {
       emit(tags, nextDraft);
@@ -85,6 +84,7 @@ export function TaskTagsField({
   }
 
   function removeChip(index: number) {
+    clearSuggestionHighlight();
     emit(
       tags.filter((_, i) => i !== index),
       draft,
@@ -100,7 +100,7 @@ export function TaskTagsField({
     ignoreDraftRef.current = draft;
     emit([...tags, tag], "");
     setListDismissed(true);
-    setActiveIndex(-1);
+    clearSuggestionHighlight();
     return true;
   }
 
@@ -117,15 +117,21 @@ export function TaskTagsField({
 
     if (event.key === "ArrowDown" && suggestions.length > 0) {
       event.preventDefault();
-      setActiveIndex((index) =>
-        index < suggestions.length - 1 ? index + 1 : index,
-      );
+      setActiveIndex((index) => {
+        const current =
+          index >= 0 && index < suggestions.length ? index : -1;
+        return current < suggestions.length - 1 ? current + 1 : current;
+      });
       return;
     }
 
     if (event.key === "ArrowUp" && suggestions.length > 0) {
       event.preventDefault();
-      setActiveIndex((index) => (index >= 0 ? index - 1 : -1));
+      setActiveIndex((index) => {
+        const current =
+          index >= 0 && index < suggestions.length ? index : -1;
+        return current >= 0 ? current - 1 : -1;
+      });
       return;
     }
 
@@ -137,9 +143,9 @@ export function TaskTagsField({
     }
 
     if (event.key === "Enter") {
-      if (suggestions.length > 0 && activeIndex >= 0) {
+      if (suggestions.length > 0 && highlightedIndex >= 0) {
         event.preventDefault();
-        applySuggestion(suggestions[activeIndex]!);
+        applySuggestion(suggestions[highlightedIndex]!);
         return;
       }
       if (confirmDraft()) {
@@ -151,7 +157,7 @@ export function TaskTagsField({
     if (event.key === "Escape" && suggestions.length > 0) {
       event.preventDefault();
       setListDismissed(true);
-      setActiveIndex(-1);
+      clearSuggestionHighlight();
     }
   }
 
@@ -206,7 +212,7 @@ export function TaskTagsField({
           }}
         >
           {suggestions.map((tag, index) => {
-            const selected = index === activeIndex;
+            const selected = index === highlightedIndex;
             return (
               <li key={tag}>
                 <button
