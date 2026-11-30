@@ -29,6 +29,17 @@ RSpec.describe "Api::Projects", type: :request do
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body["error"]).to eq("Unauthorized")
     end
+
+    it "returns 401 for PATCH /api/projects/:id" do
+      project = create(:project, user: user, name: "Work")
+
+      patch api_project_path(project),
+            params: { project: { name: "Nope" } },
+            as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body["error"]).to eq("Unauthorized")
+    end
   end
 
   describe "when authenticated" do
@@ -54,20 +65,47 @@ RSpec.describe "Api::Projects", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body).to eq([])
       end
+
+      it "includes description and open_tasks_count for each project" do
+        alpha = create(:project, user: user, name: "Alpha", description: "Main work")
+        create(:task, user: user, project: alpha, status: :todo)
+        create(:task, user: user, project: alpha, status: :in_progress)
+        create(:task, user: user, project: alpha, status: :done)
+        create(:project, user: user, name: "Beta", description: nil)
+
+        get api_projects_path
+
+        expect(response).to have_http_status(:ok)
+        body = response.parsed_body
+        expect(body).to contain_exactly(
+          a_hash_including(
+            "name" => "Alpha",
+            "description" => "Main work",
+            "open_tasks_count" => 2,
+          ),
+          a_hash_including(
+            "name" => "Beta",
+            "description" => nil,
+            "open_tasks_count" => 0,
+          ),
+        )
+      end
     end
 
     describe "POST /api/projects" do
       it "creates a project for the current user" do
         expect {
           post api_projects_path,
-               params: { project: { name: "Work" } },
+               params: { project: { name: "Work", description: "Day job" } },
                as: :json
         }.to change(user.projects, :count).by(1)
 
         expect(response).to have_http_status(:created)
         body = response.parsed_body
         expect(body["name"]).to eq("Work")
+        expect(body["description"]).to eq("Day job")
         expect(body["user_id"]).to eq(user.id)
+        expect(body["open_tasks_count"]).to eq(0)
       end
 
       it "returns 422 when name is blank" do
@@ -86,6 +124,56 @@ RSpec.describe "Api::Projects", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to have_key("name")
+      end
+
+      it "returns 422 when description exceeds 300 characters" do
+        post api_projects_path,
+             params: { project: { name: "Work", description: "a" * 301 } },
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to have_key("description")
+      end
+    end
+
+    describe "PATCH /api/projects/:id" do
+      it "updates name and description" do
+        project = create(:project, user: user, name: "Old", description: "Before")
+
+        patch api_project_path(project),
+              params: { project: { name: "New", description: "After" } },
+              as: :json
+
+        expect(response).to have_http_status(:ok)
+        body = response.parsed_body
+        expect(body["name"]).to eq("New")
+        expect(body["description"]).to eq("After")
+        expect(project.reload.name).to eq("New")
+        expect(project.description).to eq("After")
+      end
+
+      it "returns not found when the project belongs to another user" do
+        other = create(:user, email: "projects-patch-other@example.com")
+        project = create(:project, user: other, name: "Other")
+
+        patch api_project_path(project),
+              params: { project: { name: "Stolen" } },
+              as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(project.reload.name).to eq("Other")
+      end
+
+      it "returns 422 when update is invalid" do
+        project = create(:project, user: user, name: "Keep")
+
+        patch api_project_path(project),
+              params: { project: { name: "" } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to have_key("name")
+        expect(project.reload.name).to eq("Keep")
       end
     end
   end

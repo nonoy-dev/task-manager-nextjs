@@ -1,27 +1,57 @@
 module Api
   class ProjectsController < ApplicationController
     before_action :authenticate_user!
+    before_action :set_project, only: %i[update]
 
     def index
-      projects = current_user_projects.order(:name, :id)
+      projects = current_user_projects.order(:name, :id).to_a
+      open_counts = open_task_counts_by_project_id(projects.map(&:id))
 
-      render json: projects
+      render json: projects.map { |project|
+        project_json(project, open_counts.fetch(project.id, 0))
+      }
     end
 
     def create
       project = current_user_projects.build(project_params)
 
       if project.save
-        render json: project, status: :created
+        render json: project_json(project, 0), status: :created
       else
         render json: { errors: project.errors }, status: :unprocessable_content
       end
     end
 
+    def update
+      if @project.update(project_params)
+        render json: project_json(@project)
+      else
+        render json: { errors: @project.errors }, status: :unprocessable_content
+      end
+    end
+
     private
 
+    def set_project
+      @project = current_user_projects.find(params[:id])
+    rescue ActiveRecord::RecordNotFound
+      render json: { error: "Project not found" }, status: :not_found
+    end
+
     def project_params
-      params.require(:project).permit(:name)
+      params.require(:project).permit(:name, :description)
+    end
+
+    def project_json(project, open_tasks_count = project.open_tasks_count)
+      project.as_json.merge("open_tasks_count" => open_tasks_count)
+    end
+
+    def open_task_counts_by_project_id(project_ids)
+      return {} if project_ids.empty?
+
+      Task.where(project_id: project_ids, status: %i[todo in_progress])
+        .group(:project_id)
+        .count
     end
   end
 end

@@ -160,6 +160,7 @@ export function TaskCreateForm({
           label="プロジェクト"
           value={values.projectId}
           options={projectOptions}
+          hint="タスクをまとめる単位です。未分類のままでも保存できます。"
           error={errors.projectId}
           onChange={(projectId) => {
             setValues((prev) => ({ ...prev, projectId }));

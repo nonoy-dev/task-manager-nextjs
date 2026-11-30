@@ -8,7 +8,7 @@ import {
   isUnauthorizedError,
   readApiClientError,
 } from "@/lib/api/errors";
-import { fetchProjects } from "@/lib/api/projects";
+import { fetchProjects } from "@/lib/api/projects.server";
 import { fetchTasks } from "@/lib/api/tasks.server";
 import {
   hasTaskListFilters,

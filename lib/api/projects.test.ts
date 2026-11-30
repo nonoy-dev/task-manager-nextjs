@@ -12,7 +12,12 @@ import {
   NETWORK_ERROR_MESSAGE,
   UNAUTHORIZED_MESSAGE,
 } from "./errors";
-import { fetchProjects } from "@/lib/api/projects";
+import { fetchProjects } from "@/lib/api/projects.server";
+import {
+  createProject,
+  projectMutationBody,
+  updateProject,
+} from "@/lib/api/projects.client";
 import { INVALID_PROJECT_DTO_MESSAGE } from "@/lib/types/project";
 
 function mockResponse(status: number, body?: unknown): Response {
@@ -25,7 +30,9 @@ function mockResponse(status: number, body?: unknown): Response {
 const sampleProject = {
   id: 1,
   name: "Alpha",
+  description: "Main work",
   user_id: 10,
+  open_tasks_count: 2,
   created_at: "2026-07-14T00:00:00.000Z",
   updated_at: "2026-07-14T00:00:00.000Z",
 };
@@ -78,5 +85,59 @@ describe("fetchProjects", () => {
     );
 
     await expect(fetchProjects()).rejects.toThrow(INVALID_PROJECT_DTO_MESSAGE);
+  });
+});
+
+describe("projectMutationBody", () => {
+  it("trims fields and converts blank description to null", () => {
+    expect(
+      projectMutationBody({
+        name: "  Alpha  ",
+        description: "  ",
+      }),
+    ).toEqual({
+      project: {
+        name: "Alpha",
+        description: null,
+      },
+    });
+  });
+});
+
+describe("createProject", () => {
+  it("posts the project body and returns the parsed DTO", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(201, sampleProject),
+    );
+
+    await expect(
+      createProject({ name: "Alpha", description: "Main work" }),
+    ).resolves.toEqual(sampleProject);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/projects",
+      expect.objectContaining({
+        method: "POST",
+      }),
+    );
+  });
+});
+
+describe("updateProject", () => {
+  it("patches the project body and returns the parsed DTO", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(200, { ...sampleProject, name: "Beta" }),
+    );
+
+    await expect(
+      updateProject(1, { name: "Beta", description: "Main work" }),
+    ).resolves.toEqual({ ...sampleProject, name: "Beta" });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/projects/1",
+      expect.objectContaining({
+        method: "PATCH",
+      }),
+    );
   });
 });

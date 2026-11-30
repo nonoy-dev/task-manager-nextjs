@@ -6,6 +6,7 @@ type FormSelectProps<T extends string> = {
   value: T;
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (value: T) => void;
+  hint?: string;
   error?: string;
 };
 
@@ -14,9 +15,14 @@ export function FormSelect<T extends string>({
   value,
   options,
   onChange,
+  hint,
   error,
 }: FormSelectProps<T>) {
   const errorId = useId();
+  const hintId = useId();
+  const describedBy = [hint ? hintId : null, error ? errorId : null]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <label>
@@ -25,7 +31,7 @@ export function FormSelect<T extends string>({
         className={fieldClass(Boolean(error))}
         value={value}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={describedBy || undefined}
         onChange={(event) => onChange(event.target.value as T)}
       >
         {options.map((option) => (
@@ -34,6 +40,11 @@ export function FormSelect<T extends string>({
           </option>
         ))}
       </select>
+      {hint ? (
+        <p id={hintId} className="mt-1 text-sm text-foreground/60">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} className="mt-1 text-sm text-red-600">
           {error}
