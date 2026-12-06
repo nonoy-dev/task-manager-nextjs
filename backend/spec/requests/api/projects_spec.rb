@@ -40,6 +40,15 @@ RSpec.describe "Api::Projects", type: :request do
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body["error"]).to eq("Unauthorized")
     end
+
+    it "returns 401 for DELETE /api/projects/:id" do
+      project = create(:project, user: user, name: "Work")
+
+      delete api_project_path(project)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body["error"]).to eq("Unauthorized")
+    end
   end
 
   describe "when authenticated" do
@@ -174,6 +183,45 @@ RSpec.describe "Api::Projects", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to have_key("name")
         expect(project.reload.name).to eq("Keep")
+      end
+    end
+
+    describe "DELETE /api/projects/:id" do
+      it "deletes a project that has no tasks" do
+        project = create(:project, user: user, name: "Empty")
+
+        expect {
+          delete api_project_path(project)
+        }.to change(user.projects, :count).by(-1)
+
+        expect(response).to have_http_status(:no_content)
+        expect(Project.exists?(project.id)).to be(false)
+      end
+
+      it "returns 422 when the project still has tasks" do
+        project = create(:project, user: user, name: "Busy")
+        create(:task, user: user, project: project, status: :todo)
+
+        expect {
+          delete api_project_path(project)
+        }.not_to change(user.projects, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq(
+          "タスクのプロジェクトを外してから削除してください",
+        )
+        expect(project.reload).to be_present
+        expect(project.tasks.count).to eq(1)
+      end
+
+      it "returns not found when the project belongs to another user" do
+        other = create(:user, email: "projects-delete-other@example.com")
+        project = create(:project, user: other, name: "Other")
+
+        delete api_project_path(project)
+
+        expect(response).to have_http_status(:not_found)
+        expect(Project.exists?(project.id)).to be(true)
       end
     end
   end

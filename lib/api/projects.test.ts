@@ -15,6 +15,7 @@ import {
 import { fetchProjects } from "@/lib/api/projects.server";
 import {
   createProject,
+  deleteProject,
   projectMutationBody,
   updateProject,
 } from "@/lib/api/projects.client";
@@ -138,6 +139,35 @@ describe("updateProject", () => {
       expect.objectContaining({
         method: "PATCH",
       }),
+    );
+  });
+});
+
+describe("deleteProject", () => {
+  it("sends DELETE /api/projects/:id", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(204),
+    );
+
+    await expect(deleteProject(1)).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/projects/1",
+      expect.objectContaining({
+        method: "DELETE",
+      }),
+    );
+  });
+
+  it("throws the server error message when delete is rejected", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(422, {
+        error: "タスクのプロジェクトを外してから削除してください",
+      }),
+    );
+
+    await expect(deleteProject(1)).rejects.toThrow(
+      "タスクのプロジェクトを外してから削除してください",
     );
   });
 });

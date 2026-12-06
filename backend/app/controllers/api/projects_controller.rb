@@ -1,7 +1,9 @@
 module Api
   class ProjectsController < ApplicationController
     before_action :authenticate_user!
-    before_action :set_project, only: %i[update]
+    before_action :set_project, only: %i[update destroy]
+
+    PROJECT_HAS_TASKS_MESSAGE = "タスクのプロジェクトを外してから削除してください"
 
     def index
       projects = current_user_projects.order(:name, :id).to_a
@@ -27,6 +29,14 @@ module Api
         render json: project_json(@project)
       else
         render json: { errors: @project.errors }, status: :unprocessable_content
+      end
+    end
+
+    def destroy
+      if @project.destroy
+        head :no_content
+      else
+        render json: { error: PROJECT_HAS_TASKS_MESSAGE }, status: :unprocessable_content
       end
     end
 

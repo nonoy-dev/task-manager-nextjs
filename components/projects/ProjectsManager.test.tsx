@@ -12,10 +12,13 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-const { createProjectMock, updateProjectMock } = vi.hoisted(() => ({
-  createProjectMock: vi.fn(),
-  updateProjectMock: vi.fn(),
-}));
+const { createProjectMock, updateProjectMock, deleteProjectMock } = vi.hoisted(
+  () => ({
+    createProjectMock: vi.fn(),
+    updateProjectMock: vi.fn(),
+    deleteProjectMock: vi.fn(),
+  }),
+);
 
 vi.mock("@/lib/api/projects.client", async (importOriginal) => {
   const actual =
@@ -24,6 +27,7 @@ vi.mock("@/lib/api/projects.client", async (importOriginal) => {
     ...actual,
     createProject: createProjectMock,
     updateProject: updateProjectMock,
+    deleteProject: deleteProjectMock,
   };
 });
 
@@ -42,6 +46,8 @@ describe("ProjectsManager", () => {
     cleanup();
     createProjectMock.mockReset();
     updateProjectMock.mockReset();
+    deleteProjectMock.mockReset();
+    vi.unstubAllGlobals();
   });
 
   it("shows the empty message when there are no projects", () => {
@@ -82,5 +88,32 @@ describe("ProjectsManager", () => {
     });
     expect(screen.getByText("Beta")).toBeInTheDocument();
     expect(screen.getByText("未完了 0 件")).toBeInTheDocument();
+  });
+
+  it("deletes a project after confirmation", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("confirm", vi.fn(() => true));
+
+    render(<ProjectsManager initialProjects={[sampleProject]} />);
+    await user.click(screen.getByRole("button", { name: "削除" }));
+
+    expect(deleteProjectMock).toHaveBeenCalledWith(1);
+    expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
+  });
+
+  it("shows the rejection message when delete fails", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    deleteProjectMock.mockRejectedValueOnce(
+      new Error("タスクのプロジェクトを外してから削除してください"),
+    );
+
+    render(<ProjectsManager initialProjects={[sampleProject]} />);
+    await user.click(screen.getByRole("button", { name: "削除" }));
+
+    expect(
+      screen.getByText("タスクのプロジェクトを外してから削除してください"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
   });
 });

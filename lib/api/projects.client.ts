@@ -41,8 +41,11 @@ export function projectMutationBody(input: ProjectMutationInput) {
 
 async function readResponseBody(
   res: Response,
-): Promise<{ errors?: unknown } | null> {
-  return (await res.json().catch(() => null)) as { errors?: unknown } | null;
+): Promise<{ error?: unknown; errors?: unknown } | null> {
+  return (await res.json().catch(() => null)) as {
+    error?: unknown;
+    errors?: unknown;
+  } | null;
 }
 
 function mapProjectValidationErrors(errors: unknown): ProjectFormErrors {
@@ -77,6 +80,10 @@ async function throwProjectMutationError(
     if (Object.keys(fieldErrors).length > 0) {
       throw new ProjectFieldValidationError(fieldErrors);
     }
+  }
+
+  if (typeof body?.error === "string" && body.error.length > 0) {
+    throw new Error(body.error);
   }
 
   throw new Error(fallback);
@@ -127,4 +134,16 @@ export async function updateProject(
   }
 
   return parseProjectDto(await res.json());
+}
+
+export async function deleteProject(id: number): Promise<void> {
+  const res = await withNetworkError(
+    fetch(`${PROJECTS_API_PATH}/${id}`, {
+      method: "DELETE",
+    }),
+  );
+
+  if (!res.ok) {
+    await throwProjectMutationError(res, "プロジェクトの削除に失敗しました");
+  }
 }

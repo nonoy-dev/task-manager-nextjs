@@ -7,8 +7,10 @@ import {
   FormTextArea,
   FormTextField,
 } from "@/components/shared/form";
+import { readApiClientError } from "@/lib/api/errors";
 import {
   createProject,
+  deleteProject,
   isProjectFieldValidationError,
   updateProject,
   type ProjectFormErrors,
@@ -45,6 +47,8 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
   const [editErrors, setEditErrors] = useState<ProjectFormErrors>({});
   const [editError, setEditError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   function startEdit(project: Project) {
     setEditingId(project.id);
@@ -61,6 +65,26 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
     setEditValues(emptyForm);
     setEditErrors({});
     setEditError(null);
+  }
+
+  async function handleDelete(project: Project) {
+    if (!window.confirm(`「${project.name}」を削除しますか？`)) {
+      return;
+    }
+
+    setDeleteError(null);
+    setDeletingId(project.id);
+    try {
+      await deleteProject(project.id);
+      setProjects((prev) => prev.filter((item) => item.id !== project.id));
+      router.refresh();
+    } catch (error) {
+      setDeleteError(
+        readApiClientError(error, "プロジェクトの削除に失敗しました"),
+      );
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   async function handleCreate(event: React.SubmitEvent<HTMLFormElement>) {
@@ -175,6 +199,11 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
 
       <section>
         <h2 className="text-lg font-medium">プロジェクト一覧</h2>
+        {deleteError ? (
+          <div className="mt-3">
+            <ErrorBanner message={deleteError} />
+          </div>
+        ) : null}
         {projects.length === 0 ? (
           <p className="mt-3 text-sm text-foreground/70">
             プロジェクトはまだありません
@@ -239,13 +268,23 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
                         未完了 {project.openTasksCount} 件
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(project)}
-                      className="rounded-md border border-foreground/20 px-3 py-1.5 text-sm"
-                    >
-                      編集
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(project)}
+                        className="rounded-md border border-foreground/20 px-3 py-1.5 text-sm"
+                      >
+                        編集
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(project)}
+                        disabled={deletingId === project.id}
+                        className="rounded-md border border-foreground/20 px-3 py-1.5 text-sm disabled:opacity-50"
+                      >
+                        {deletingId === project.id ? "削除中..." : "削除"}
+                      </button>
+                    </div>
                   </div>
                 )}
               </li>
