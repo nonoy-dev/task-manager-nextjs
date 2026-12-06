@@ -151,6 +151,21 @@ RSpec.describe "Api::Tasks", type: :request do
         expect(json.first["project"]).to eq("id" => alpha.id, "name" => "Alpha")
       end
 
+      it "filters to tasks with no project when project=none" do
+        alpha = create(:project, user: user, name: "Alpha")
+        create(:task, user: user, title: "Alpha task", status: :todo, priority: :low, project: alpha)
+        create(:task, user: user, title: "No project", status: :todo, priority: :low)
+
+        get api_tasks_path, params: { project: "none" }
+
+        expect(response).to have_http_status(:ok)
+        json = response.parsed_body["tasks"]
+        expect(json.size).to eq(1)
+        expect(json.first["title"]).to eq("No project")
+        expect(json.first["project_id"]).to be_nil
+        expect(json.first["project"]).to be_nil
+      end
+
       it "returns empty list when project belongs to another user" do
         other = create(:user, email: "other-project-filter@example.com")
         other_project = create(:project, user: other, name: "Other")

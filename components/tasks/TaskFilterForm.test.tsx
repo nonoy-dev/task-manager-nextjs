@@ -59,10 +59,24 @@ describe("TaskFilterForm", () => {
       within(projectSelect).getByRole("option", { name: "プロジェクト" }),
     ).toHaveValue("");
     expect(
+      within(projectSelect).getByRole("option", { name: "未分類" }),
+    ).toHaveValue("none");
+    expect(
       within(projectSelect).getByRole("option", { name: "Alpha" }),
     ).toHaveValue("1");
     expect(
       within(projectSelect).getByRole("option", { name: "Beta" }),
     ).toHaveValue("2");
+  });
+
+  it("selects 未分類 when query.project is none", () => {
+    render(
+      <TaskFilterForm
+        query={{ project: "none" }}
+        projects={[{ id: 1, name: "Alpha" }]}
+      />,
+    );
+
+    expect(screen.getByLabelText("プロジェクト")).toHaveValue("none");
   });
 });

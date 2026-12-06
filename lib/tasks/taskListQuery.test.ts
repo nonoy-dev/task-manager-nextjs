@@ -68,6 +68,12 @@ describe("parseTaskListQuery", () => {
     expect(parseTaskListQuery({ project: "  " })).toEqual({});
   });
 
+  it('keeps project=none for unassigned tasks', () => {
+    expect(parseTaskListQuery({ project: "none" })).toEqual({
+      project: "none",
+    });
+  });
+
   it("uses the first value when a param is an array", () => {
     expect(
       parseTaskListQuery({
@@ -146,6 +152,12 @@ describe("taskListQueryString", () => {
     ).toBe("q=Rails&status=todo&project=5");
   });
 
+  it("serializes project=none", () => {
+    expect(taskListQueryString({ project: "none", status: "todo" })).toBe(
+      "status=todo&project=none",
+    );
+  });
+
   it("round-trips through parseTaskListQuery", () => {
     const query = parseTaskListQuery({
       q: "Rails",
@@ -166,6 +178,7 @@ describe("taskListQueryString", () => {
 describe("hasTaskListFilters", () => {
   it("is true when project filter is set", () => {
     expect(hasTaskListFilters({ project: 3 })).toBe(true);
+    expect(hasTaskListFilters({ project: "none" })).toBe(true);
     expect(hasTaskListFilters({})).toBe(false);
   });
 
