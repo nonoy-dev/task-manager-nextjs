@@ -177,6 +177,30 @@ describe("task API fetch errors", () => {
     );
   });
 
+  it("fetchTasks serializes project=none", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(200, {
+        tasks: [],
+        meta: {
+          page: 1,
+          per_page: 20,
+          total: 0,
+          total_pages: 0,
+          tag_counts: [],
+        },
+      }),
+    );
+
+    await fetchTasks({ project: "none" });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/tasks?project=none"),
+      expect.objectContaining({
+        cache: "no-store",
+      }),
+    );
+  });
+
   it("fetchTasks returns parsed tasks and meta", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       mockResponse(200, {

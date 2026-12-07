@@ -6,7 +6,7 @@ import {
   isUnauthorizedError,
   readApiClientError,
 } from "@/lib/api/errors";
-import { fetchProjects } from "@/lib/api/projects";
+import { fetchProjects } from "@/lib/api/projects.server";
 import { isTaskNotFoundError } from "@/lib/api/tasks.client";
 import { fetchTask, fetchTasks } from "@/lib/api/tasks.server";
 import { projectsFromDto } from "@/lib/types/project";

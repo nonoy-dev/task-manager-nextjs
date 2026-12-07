@@ -112,6 +112,7 @@ module Api
     def apply_project_filter(scope, raw_project)
       raw = raw_project.to_s.strip
       return scope if raw.blank?
+      return scope.where(project_id: nil) if raw == "none"
       return scope unless raw.match?(/\A\d+\z/)
 
       project_id = raw.to_i

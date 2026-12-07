@@ -78,11 +78,18 @@ export function TaskFilterForm({
 
       <select
         name="project"
-        defaultValue={query.project != null ? String(query.project) : ""}
+        defaultValue={
+          query.project === "none"
+            ? "none"
+            : query.project != null
+              ? String(query.project)
+              : ""
+        }
         aria-label="プロジェクト"
         className={barFieldClass}
       >
         <option value="">プロジェクト</option>
+        <option value="none">未分類</option>
         {projects.map((project) => (
           <option key={project.id} value={project.id}>
             {project.name}

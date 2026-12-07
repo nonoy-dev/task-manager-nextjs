@@ -11,11 +11,13 @@ export const TASK_LIST_DIRECTIONS = ["asc", "desc"] as const;
 export type TaskListSort = (typeof TASK_LIST_SORTS)[number];
 export type TaskListDirection = (typeof TASK_LIST_DIRECTIONS)[number];
 
+export type TaskListProjectFilter = number | "none";
+
 export type TaskListQuery = {
   q?: string;
   status?: TaskStatus;
   priority?: TaskPriority;
-  project?: number;
+  project?: TaskListProjectFilter;
   tag?: string;
   sort?: TaskListSort;
   direction?: TaskListDirection;
@@ -66,7 +68,13 @@ function normalizePage(rawPage: string): number {
   return page;
 }
 
-function normalizeProjectId(rawProject: string): number | undefined {
+function normalizeProjectFilter(
+  rawProject: string,
+): TaskListProjectFilter | undefined {
+  if (rawProject === "none") {
+    return "none";
+  }
+
   if (!/^\d+$/.test(rawProject)) {
     return undefined;
   }
@@ -101,7 +109,7 @@ export function parseTaskListQuery(
     query.priority = priority.data;
   }
 
-  const project = normalizeProjectId(firstParam(params.project).trim());
+  const project = normalizeProjectFilter(firstParam(params.project).trim());
   if (project != null) {
     query.project = project;
   }
