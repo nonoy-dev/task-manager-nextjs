@@ -99,6 +99,95 @@ RSpec.describe "Api::Projects", type: :request do
           ),
         )
       end
+
+      describe "list caching" do
+        around do |example|
+          previous_cache = Rails.cache
+          Rails.cache = ActiveSupport::Cache::MemoryStore.new
+          example.run
+        ensure
+          Rails.cache = previous_cache
+        end
+
+        it "serves the cached project list until it is invalidated" do
+          create(:project, user: user, name: "Alpha")
+
+          get api_projects_path
+          expect(response).to have_http_status(:ok)
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Alpha])
+
+          user.projects.find_by!(name: "Alpha").update_columns(name: "Zed")
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Alpha])
+        end
+
+        it "recomputes open_tasks_count even when the project list is cached" do
+          alpha = create(:project, user: user, name: "Alpha")
+
+          get api_projects_path
+          expect(response.parsed_body.first["open_tasks_count"]).to eq(0)
+
+          create(:task, user: user, project: alpha, status: :todo)
+
+          get api_projects_path
+          expect(response.parsed_body.first["open_tasks_count"]).to eq(1)
+        end
+
+        it "invalidates the cache after create" do
+          get api_projects_path
+          expect(response.parsed_body).to eq([])
+
+          post api_projects_path,
+               params: { project: { name: "Work" } },
+               as: :json
+          expect(response).to have_http_status(:created)
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Work])
+        end
+
+        it "invalidates the cache after update" do
+          project = create(:project, user: user, name: "Old")
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Old])
+
+          patch api_project_path(project),
+                params: { project: { name: "New" } },
+                as: :json
+          expect(response).to have_http_status(:ok)
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[New])
+        end
+
+        it "invalidates the cache after destroy" do
+          project = create(:project, user: user, name: "Temp")
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Temp])
+
+          delete api_project_path(project)
+          expect(response).to have_http_status(:no_content)
+
+          get api_projects_path
+          expect(response.parsed_body).to eq([])
+        end
+
+        it "does not reuse another user's cached project list" do
+          create(:project, user: user, name: "Mine")
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Mine])
+
+          other = create(:user, email: "projects-cache-other@example.com")
+          create(:project, user: other, name: "Theirs")
+          login_as(other)
+
+          get api_projects_path
+          expect(response.parsed_body.map { |project| project["name"] }).to eq(%w[Theirs])
+        end
+      end
     end
 
     describe "POST /api/projects" do

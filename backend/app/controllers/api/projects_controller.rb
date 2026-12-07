@@ -6,11 +6,11 @@ module Api
     PROJECT_HAS_TASKS_MESSAGE = "タスクのプロジェクトを外してから削除してください"
 
     def index
-      projects = current_user_projects.order(:name, :id).to_a
-      open_counts = open_task_counts_by_project_id(projects.map(&:id))
+      project_rows = cached_project_rows
+      open_counts = open_task_counts_by_project_id(project_rows.map { |row| row["id"] })
 
-      render json: projects.map { |project|
-        project_json(project, open_counts.fetch(project.id, 0))
+      render json: project_rows.map { |row|
+        row.merge("open_tasks_count" => open_counts.fetch(row["id"], 0))
       }
     end
 
@@ -18,6 +18,7 @@ module Api
       project = current_user_projects.build(project_params)
 
       if project.save
+        invalidate_projects_list_cache
         render json: project_json(project, 0), status: :created
       else
         render json: { errors: project.errors }, status: :unprocessable_content
@@ -26,6 +27,7 @@ module Api
 
     def update
       if @project.update(project_params)
+        invalidate_projects_list_cache
         render json: project_json(@project)
       else
         render json: { errors: @project.errors }, status: :unprocessable_content
@@ -34,6 +36,7 @@ module Api
 
     def destroy
       if @project.destroy
+        invalidate_projects_list_cache
         head :no_content
       else
         render json: { error: PROJECT_HAS_TASKS_MESSAGE }, status: :unprocessable_content
@@ -54,6 +57,20 @@ module Api
 
     def project_json(project, open_tasks_count = project.open_tasks_count)
       project.as_json.merge("open_tasks_count" => open_tasks_count)
+    end
+
+    def cached_project_rows
+      Rails.cache.fetch(projects_list_cache_key) do
+        current_user_projects.order(:name, :id).map(&:as_json)
+      end
+    end
+
+    def invalidate_projects_list_cache
+      Rails.cache.delete(projects_list_cache_key)
+    end
+
+    def projects_list_cache_key
+      ["projects", "user", current_user.id, "list"]
     end
 
     def open_task_counts_by_project_id(project_ids)
