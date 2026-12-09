@@ -7,16 +7,6 @@ import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
 import { UserFieldValidationError } from "@/lib/api/users.client";
 import { SignupForm } from "./SignupForm";
 
-const pushMock = vi.fn();
-const refreshMock = vi.fn();
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    refresh: refreshMock,
-    push: pushMock,
-  }),
-}));
-
 const { createUserMock } = vi.hoisted(() => ({
   createUserMock: vi.fn(),
 }));
@@ -35,8 +25,6 @@ describe("SignupForm", () => {
   afterEach(() => {
     cleanup();
     createUserMock.mockReset();
-    pushMock.mockReset();
-    refreshMock.mockReset();
   });
 
   it("shows field errors from the API under the matching fields", async () => {
@@ -55,7 +43,6 @@ describe("SignupForm", () => {
     expect(
       screen.getByText("このメールアドレスは既に登録されています"),
     ).toBeInTheDocument();
-    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("shows a non-field submit failure in ErrorBanner", async () => {
@@ -70,7 +57,7 @@ describe("SignupForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(NETWORK_ERROR_MESSAGE);
   });
 
-  it("redirects home after a successful signup", async () => {
+  it("shows a confirmation message after a successful signup", async () => {
     const user = userEvent.setup();
     createUserMock.mockResolvedValueOnce({
       id: 3,
@@ -86,7 +73,11 @@ describe("SignupForm", () => {
       email: "new@example.com",
       password: "password1",
     });
-    expect(pushMock).toHaveBeenCalledWith("/");
-    expect(refreshMock).toHaveBeenCalled();
+    expect(
+      screen.getByRole("heading", { name: "確認メールを送信しました" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/ログに確認 URL が出ます/, { exact: false }),
+    ).toBeInTheDocument();
   });
 });

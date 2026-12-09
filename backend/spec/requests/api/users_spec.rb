@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Api::Users", type: :request do
   describe "POST /api/users" do
-    it "creates a user and session when params are valid" do
+    it "creates an unconfirmed user without a session when params are valid" do
       expect {
         post api_users_path,
              params: { user: { email: "new@example.com", password: "password1" } },
@@ -17,7 +17,22 @@ RSpec.describe "Api::Users", type: :request do
         "id" => user.id,
         "email" => user.email,
       )
-      expect(session[:user_id]).to eq(user.id)
+      expect(session[:user_id]).to be_nil
+      expect(user).not_to be_confirmed
+      expect(user.confirmation_token).to be_present
+    end
+
+    it "logs a confirmation URL after signup" do
+      allow(Rails.logger).to receive(:info)
+
+      post api_users_path,
+           params: { user: { email: "new@example.com", password: "password1" } },
+           as: :json
+
+      user = User.find_by!(email: "new@example.com")
+      expect(Rails.logger).to have_received(:info).with(
+        "[email_confirmation] http://localhost:3001/confirm-email?token=#{user.confirmation_token}",
+      )
     end
 
     it "normalizes email before saving" do

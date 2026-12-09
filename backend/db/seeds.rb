@@ -11,6 +11,8 @@
 demo_user = User.find_or_initialize_by(email: "demo@example.com")
 demo_user.password = "password1"
 demo_user.password_confirmation = "password1"
+demo_user.confirmed_at ||= Time.current
+demo_user.confirmation_token = nil
 demo_user.save!
 
 work = demo_user.projects.find_or_create_by!(name: "Work")

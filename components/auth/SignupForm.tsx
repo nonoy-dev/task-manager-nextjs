@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { FormTextField } from "@/components/shared/form";
@@ -22,11 +21,11 @@ const initialValues: SignupFormValues = {
 };
 
 export function SignupForm() {
-  const router = useRouter();
   const [values, setValues] = useState<SignupFormValues>(initialValues);
   const [errors, setErrors] = useState<SignupFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRegistered, setIsRegistered] = useState(false);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,8 +45,7 @@ export function SignupForm() {
         email: values.email.trim(),
         password: values.password,
       });
-      router.push("/");
-      router.refresh();
+      setIsRegistered(true);
     } catch (error) {
       if (isUserFieldValidationError(error)) {
         setErrors(error.fieldErrors);
@@ -57,6 +55,18 @@ export function SignupForm() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (isRegistered) {
+    return (
+      <div className="rounded-lg border border-foreground/10 p-4">
+        <h1 className="text-lg font-medium">確認メールを送信しました</h1>
+        <p className="mt-4 text-sm text-foreground/70">
+          登録は受け付けました。開発環境では Rails
+          ログに確認 URL が出ます。そのリンクを開いて確認を完了してください。
+        </p>
+      </div>
+    );
   }
 
   return (

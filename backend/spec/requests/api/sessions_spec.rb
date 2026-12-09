@@ -30,6 +30,18 @@ RSpec.describe "Api::Sessions", type: :request do
       expect(response.parsed_body["error"]).to eq("Invalid email or password")
       expect(session[:user_id]).to be_nil
     end
+
+    it "returns forbidden when the email is not confirmed" do
+      unconfirmed = create(:user, :unconfirmed, email: "pending@example.com")
+
+      post api_session_path,
+           params: { email: unconfirmed.email, password: "password1" },
+           as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["error"]).to eq("Email not confirmed")
+      expect(session[:user_id]).to be_nil
+    end
   end
 
   describe "GET /api/session" do

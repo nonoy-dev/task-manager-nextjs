@@ -4,6 +4,11 @@ module Api
       user = User.find_by(email: params[:email])
 
       if user&.authenticate(params[:password])
+        unless user.confirmed?
+          render json: { error: "Email not confirmed" }, status: :forbidden
+          return
+        end
+
         reset_session
         session[:user_id] = user.id
         render json: { id: user.id, email: user.email }, status: :created

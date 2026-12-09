@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     get :health, to: "health#show"
     resource :session, only: %i[create show destroy]
     resources :users, only: :create
+    resource :email_confirmation, only: :create
     resource :dashboard, only: :show
     resources :projects, only: %i[index create update destroy]
     resources :tasks, only: %i[index show create update destroy]

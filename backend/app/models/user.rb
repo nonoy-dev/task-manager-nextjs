@@ -18,5 +18,22 @@ class User < ApplicationRecord
               message: "must include both letters and numbers"
             },
             if: -> { password.present? }
-end
 
+  before_validation :ensure_confirmation_token, on: :create
+
+  def confirmed?
+    confirmed_at.present?
+  end
+
+  def confirm!
+    update!(confirmed_at: Time.current, confirmation_token: nil)
+  end
+
+  private
+
+  def ensure_confirmation_token
+    return if confirmed_at.present?
+
+    self.confirmation_token ||= SecureRandom.urlsafe_base64(32)
+  end
+end
