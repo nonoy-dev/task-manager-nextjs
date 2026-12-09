@@ -10,7 +10,7 @@ RSpec.describe "Api::Sessions", type: :request do
   describe "POST /api/session" do
     it "creates a session when credentials are valid" do
       post api_session_path,
-           params: { email: user.email, password: "password" },
+           params: { email: user.email, password: "password1" },
            as: :json
 
       expect(response).to have_http_status(:created)
@@ -35,7 +35,7 @@ RSpec.describe "Api::Sessions", type: :request do
   describe "GET /api/session" do
     it "returns the current user when a session exists" do
       post api_session_path,
-           params: { email: user.email, password: "password" },
+           params: { email: user.email, password: "password1" },
            as: :json
 
       get api_session_path, as: :json
@@ -58,7 +58,7 @@ RSpec.describe "Api::Sessions", type: :request do
   describe "DELETE /api/session" do
     it "clears the session" do
       post api_session_path,
-           params: { email: user.email, password: "password" },
+           params: { email: user.email, password: "password1" },
            as: :json
 
       delete api_session_path, as: :json
@@ -69,7 +69,7 @@ RSpec.describe "Api::Sessions", type: :request do
 
     it "removes the session cookie so cookie-presence checks treat the user as logged out" do
       post api_session_path,
-           params: { email: user.email, password: "password" },
+           params: { email: user.email, password: "password1" },
            as: :json
       expect(response.cookies["_backend_session"]).to be_present
 

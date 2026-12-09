@@ -1,0 +1,116 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { FormTextField } from "@/components/shared/form";
+import { readApiClientError } from "@/lib/api/errors";
+import {
+  createUser,
+  isUserFieldValidationError,
+} from "@/lib/api/users.client";
+import {
+  validateSignupValues,
+  type SignupFormErrors,
+  type SignupFormValues,
+} from "@/lib/auth/validateSignupForm";
+
+const initialValues: SignupFormValues = {
+  email: "",
+  password: "",
+};
+
+export function SignupForm() {
+  const router = useRouter();
+  const [values, setValues] = useState<SignupFormValues>(initialValues);
+  const [errors, setErrors] = useState<SignupFormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitError(null);
+
+    const nextErrors = validateSignupValues(values);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
+    try {
+      await createUser({
+        email: values.email.trim(),
+        password: values.password,
+      });
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      if (isUserFieldValidationError(error)) {
+        setErrors(error.fieldErrors);
+        return;
+      }
+      setSubmitError(readApiClientError(error, "登録に失敗しました"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form
+      className="rounded-lg border border-foreground/10 p-4"
+      noValidate
+      onSubmit={handleSubmit}
+    >
+      <h1 className="text-lg font-medium">アカウント登録</h1>
+
+      <div className="mt-4 flex flex-col gap-4">
+        <FormTextField
+          label="メールアドレス"
+          type="email"
+          name="email"
+          autoComplete="email"
+          value={values.email}
+          error={errors.email}
+          onChange={(email) => {
+            setValues((prev) => ({ ...prev, email }));
+            setErrors((prev) => ({ ...prev, email: undefined }));
+          }}
+        />
+
+        <FormTextField
+          label="パスワード"
+          type="password"
+          name="password"
+          autoComplete="new-password"
+          value={values.password}
+          error={errors.password}
+          onChange={(password) => {
+            setValues((prev) => ({ ...prev, password }));
+            setErrors((prev) => ({ ...prev, password: undefined }));
+          }}
+        />
+
+        {submitError && <ErrorBanner message={submitError} />}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-fit rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
+        >
+          {isSubmitting ? "登録中..." : "登録"}
+        </button>
+
+        <p className="text-sm text-foreground/70">
+          すでにアカウントがある場合は{" "}
+          <Link href="/login" className="underline hover:text-foreground">
+            ログイン
+          </Link>
+        </p>
+      </div>
+    </form>
+  );
+}

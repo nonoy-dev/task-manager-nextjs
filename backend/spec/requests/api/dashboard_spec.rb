@@ -11,7 +11,7 @@ RSpec.describe "Api::Dashboard", type: :request do
 
   def login_as(user)
     post api_session_path,
-         params: { email: user.email, password: "password" },
+         params: { email: user.email, password: "password1" },
          as: :json
   end
 
