@@ -6,7 +6,12 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSessionCookie = request.cookies.has(SESSION_COOKIE_NAME);
 
-  if (pathname === "/login") {
+  const isPublicAuthPath =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/confirm-email";
+
+  if (isPublicAuthPath) {
     return NextResponse.next();
   }
 

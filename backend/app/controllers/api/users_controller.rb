@@ -1,0 +1,26 @@
+module Api
+  class UsersController < ApplicationController
+    def create
+      user = User.new(user_params)
+
+      if user.save
+        log_confirmation_url(user)
+        render json: { id: user.id, email: user.email }, status: :created
+      else
+        render json: { errors: user.errors }, status: :unprocessable_content
+      end
+    end
+
+    private
+
+    def user_params
+      params.require(:user).permit(:email, :password)
+    end
+
+    def log_confirmation_url(user)
+      origin = ENV.fetch("FRONTEND_ORIGIN", "http://localhost:3001")
+      url = "#{origin}/confirm-email?token=#{user.confirmation_token}"
+      Rails.logger.info("[email_confirmation] #{url}")
+    end
+  end
+end

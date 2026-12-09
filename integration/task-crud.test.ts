@@ -5,7 +5,7 @@ describe("Rails API task CRUD (integration)", () => {
   it("logs in, creates, updates, and deletes a task", async () => {
     const title = `Integration CRUD ${Date.now()}`;
 
-    const sessionRes = await login("demo@example.com", "password");
+    const sessionRes = await login("demo@example.com", "password1");
     expect(sessionRes.status).toBe(201);
     expect(getSessionCookie()).toMatch(/^_backend_session=.+/);
 

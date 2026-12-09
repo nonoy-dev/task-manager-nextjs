@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
@@ -93,6 +94,13 @@ export function LoginForm() {
         >
           {isSubmitting ? "ログイン中..." : "ログイン"}
         </button>
+
+        <p className="text-sm text-foreground/70">
+          アカウントがない場合は{" "}
+          <Link href="/signup" className="underline hover:text-foreground">
+            新規登録
+          </Link>
+        </p>
       </div>
     </form>
   );

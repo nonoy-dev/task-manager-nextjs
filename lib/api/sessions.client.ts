@@ -29,6 +29,10 @@ async function loginErrorMessage(res: Response): Promise<string> {
     return "メールアドレスまたはパスワードが正しくありません";
   }
 
+  if (body?.error === "Email not confirmed") {
+    return "メールアドレスの確認が完了していません。確認リンクを開いてからログインしてください";
+  }
+
   return body?.error ?? "ログインに失敗しました";
 }
 
