@@ -81,8 +81,60 @@ describe("TaskItem due-date urgency badges", () => {
     );
   });
 
+  it("puts due date on the title row and keeps other metadata as chips below", () => {
+    const { rerender, container } = render(
+      <TaskItem
+        task={makeTask({
+          priority: "high",
+          projectId: 1,
+          project: { id: 1, name: "Work" },
+          tagList: ["urgent"],
+          dueDate: "2026-08-19",
+        })}
+      />,
+    );
+
+    const titleRow = container.querySelector("h2")?.parentElement;
+    expect(titleRow?.textContent).toContain("期限: 2026/8/19");
+    expect(titleRow?.textContent).toContain("期限切れ");
+    expect(titleRow?.textContent).not.toContain("優先度:");
+
+    expect(screen.getByText("優先度: 高").className).toContain("rounded-full");
+    expect(screen.getByText("優先度: 高").className).toContain("text-red-700");
+    expect(screen.getByText("プロジェクト: Work").className).toContain(
+      "bg-foreground/5",
+    );
+    expect(screen.getByRole("link", { name: "urgent" }).className).toContain(
+      "bg-foreground/5",
+    );
+    expect(screen.getByText("期限: 2026/8/19").className).toContain(
+      "text-red-700",
+    );
+
+    rerender(
+      <TaskItem
+        task={makeTask({
+          priority: "low",
+          projectId: 1,
+          project: { id: 1, name: "Work" },
+          tagList: ["urgent"],
+        })}
+      />,
+    );
+
+    expect(screen.getByText("優先度: 低").className).toContain(
+      "bg-foreground/5",
+    );
+    expect(screen.getByText("優先度: 低").className).not.toContain(
+      "text-sky-800",
+    );
+    expect(screen.getByText("プロジェクト: Work").className).toContain(
+      "bg-foreground/5",
+    );
+  });
+
   it("hides urgency badges when the task is done", () => {
-    render(
+    const { container } = render(
       <TaskItem
         task={makeTask({ dueDate: "2026-08-19", status: "done" })}
       />,
@@ -91,6 +143,6 @@ describe("TaskItem due-date urgency badges", () => {
     expect(screen.queryByText("期限切れ")).not.toBeInTheDocument();
     expect(screen.queryByText("今日")).not.toBeInTheDocument();
     expect(screen.queryByText("今週")).not.toBeInTheDocument();
-    expect(screen.getByText("期限: 2026/8/19")).toBeInTheDocument();
+    expect(container.textContent).toContain("期限: 2026/8/19");
   });
 });

@@ -24,6 +24,21 @@ describe("TaskFilterForm", () => {
     );
   });
 
+  it("keeps filter controls to role-based widths", () => {
+    render(<TaskFilterForm query={{}} />);
+
+    expect(screen.getByLabelText("検索").className).toContain("max-w-sm");
+    expect(screen.getByLabelText("検索").className).toContain("sm:w-64");
+    expect(screen.getByLabelText("検索").className).not.toContain("basis-full");
+
+    expect(screen.getByLabelText("ステータス").className).toContain("w-[8.5rem]");
+    expect(screen.getByLabelText("優先度").className).toContain("w-[7rem]");
+    expect(screen.getByLabelText("プロジェクト").className).toContain("w-[12rem]");
+    expect(screen.getByLabelText("プロジェクト").className).toContain("truncate");
+    expect(screen.getByLabelText("並び替え").className).toContain("w-[7rem]");
+    expect(screen.getByLabelText("順序").className).toContain("w-[5.5rem]");
+  });
+
   it("does not show tag clear UI (sidebar owns tag filters)", () => {
     render(<TaskFilterForm query={{ tag: "緊急" }} />);
 

@@ -20,28 +20,47 @@ import {
   type TaskListQuery,
 } from "@/lib/tasks/taskListQuery";
 import { valuesFromTask } from "@/lib/tasks/valuesFromTask";
-import type { Task, TaskStatus } from "@/lib/types/task";
+import type { Task, TaskPriority, TaskStatus } from "@/lib/types/task";
 
 type TaskItemProps = {
   task: Task;
   listQuery?: TaskListQuery;
 };
 
-const DUE_DATE_ROW_CLASS: Record<DueDateUrgency, string> = {
-  none: "mt-2 text-sm text-foreground/60",
-  overdue: "mt-2 flex flex-wrap items-center gap-2 text-sm text-red-600",
-  today: "mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-foreground",
-  this_week: "mt-2 flex flex-wrap items-center gap-2 text-sm text-foreground/70",
-  later: "mt-2 text-sm text-foreground/60",
+/** Same geometry; shared tone tokens so reds/greens never drift. */
+const metaChipBaseClass =
+  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs";
+
+const quietToneClass = "bg-foreground/5 text-foreground/70";
+const alertToneClass = "bg-red-600/10 text-red-700";
+const todayToneClass = "bg-green-600/10 font-medium text-green-800";
+
+const quietChipClass = `${metaChipBaseClass} ${quietToneClass}`;
+const tagChipClass = `${quietChipClass} hover:bg-foreground/10 hover:text-foreground`;
+const alertChipClass = `${metaChipBaseClass} ${alertToneClass}`;
+const todayChipClass = `${metaChipBaseClass} ${todayToneClass}`;
+
+const PRIORITY_CHIP_CLASS: Record<TaskPriority, string> = {
+  high: alertChipClass,
+  medium: `${metaChipBaseClass} bg-amber-500/10 text-amber-800`,
+  low: quietChipClass,
+};
+
+const DUE_DATE_CHIP_CLASS: Record<DueDateUrgency, string> = {
+  none: quietChipClass,
+  overdue: alertChipClass,
+  today: todayChipClass,
+  this_week: quietChipClass,
+  later: quietChipClass,
 };
 
 const DUE_DATE_BADGE_CLASS: Record<
   Extract<DueDateUrgency, "overdue" | "today" | "this_week">,
   string
 > = {
-  overdue: "rounded-full bg-red-600/10 px-2 py-0.5 text-xs",
-  today: "rounded-full bg-foreground/10 px-2 py-0.5 text-xs",
-  this_week: "rounded-full bg-foreground/5 px-2 py-0.5 text-xs",
+  overdue: alertChipClass,
+  today: todayChipClass,
+  this_week: quietChipClass,
 };
 
 function nextStatus(current: TaskStatus): TaskStatus {
@@ -72,9 +91,9 @@ export function TaskItem({ task, listQuery = {} }: TaskItemProps) {
     (urgency === "overdue" || urgency === "today" || urgency === "this_week")
       ? DUE_DATE_BADGE_CLASS[urgency]
       : null;
-  const dueDateRowClass = showDueDateUrgency
-    ? DUE_DATE_ROW_CLASS[urgency]
-    : DUE_DATE_ROW_CLASS.later;
+  const dueChipClass = showDueDateUrgency
+    ? DUE_DATE_CHIP_CLASS[urgency]
+    : DUE_DATE_CHIP_CLASS.later;
 
   function handleStatusToggle() {
     const target = next;
@@ -118,46 +137,38 @@ export function TaskItem({ task, listQuery = {} }: TaskItemProps) {
     <li className="rounded-lg border border-foreground/10 p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-medium">{task.title}</h2>
-        <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs">
+        <span className={`${metaChipBaseClass} bg-foreground/10 text-foreground`}>
           {taskStatusLabel(status)}
         </span>
-        <span className="rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-foreground/70">
-          優先度: {taskPriorityLabel(task.priority)}
-        </span>
-        {task.project ? (
-          <span className="rounded-full bg-foreground/5 px-2 py-0.5 text-xs text-foreground/70">
-            {task.project.name}
-          </span>
+        {dueDate ? (
+          <span className={dueChipClass}>期限: {dueDate}</span>
+        ) : null}
+        {urgencyLabel && urgencyBadgeClass ? (
+          <span className={urgencyBadgeClass}>{urgencyLabel}</span>
         ) : null}
       </div>
       <p className="mt-2 text-sm text-foreground/70">
         {task.description ?? "説明はありません。"}
       </p>
-      {task.tagList.length > 0 && (
-        <p className="mt-2 text-sm text-foreground/60">
-          {task.tagList.map((tag, index) => (
-            <span key={`${tag}-${index}`}>
-              {index > 0 ? " · " : null}
-              <Link
-                href={taskListTagHref(listQuery, tag)}
-                className="hover:text-foreground hover:underline"
-              >
-                {tag}
-              </Link>
-            </span>
-          ))}
-        </p>
-      )}
-      {dueDate && (
-        <p className={dueDateRowClass}>
-          <span>期限: {dueDate}</span>
-          {urgencyLabel && urgencyBadgeClass && (
-            <span className={urgencyBadgeClass}>
-              {urgencyLabel}
-            </span>
-          )}
-        </p>
-      )}
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <span className={PRIORITY_CHIP_CLASS[task.priority]}>
+          優先度: {taskPriorityLabel(task.priority)}
+        </span>
+        {task.project ? (
+          <span className={quietChipClass}>
+            プロジェクト: {task.project.name}
+          </span>
+        ) : null}
+        {task.tagList.map((tag, index) => (
+          <Link
+            key={`${tag}-${index}`}
+            href={taskListTagHref(listQuery, tag)}
+            className={tagChipClass}
+          >
+            {tag}
+          </Link>
+        ))}
+      </div>
       {(statusError || deleteError) && (
         <p className="mt-2 text-sm text-red-600">
           {statusError ?? deleteError}

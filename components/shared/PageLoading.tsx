@@ -1,3 +1,5 @@
+import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
+
 type PageLoadingProps = {
   title: string;
   message?: string;
@@ -50,7 +52,7 @@ export function PageLoading({
   const count = itemCount ?? (variant === "form" ? 5 : 3);
 
   return (
-    <main className="p-8">
+    <main className={appMainClass}>
       {showBackPlaceholder ? (
         <div
           className="h-4 w-24 animate-pulse rounded bg-foreground/10"
@@ -59,9 +61,7 @@ export function PageLoading({
       ) : null}
       <h1
         className={
-          showBackPlaceholder
-            ? "mt-4 text-2xl font-semibold"
-            : "text-2xl font-semibold"
+          showBackPlaceholder ? `mt-4 ${pageTitleClass}` : pageTitleClass
         }
       >
         {title}

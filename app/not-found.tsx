@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
 
 export default function NotFound() {
   return (
-    <main className="p-8">
+    <main className={appMainClass}>
       <p className="text-sm font-medium text-foreground/50">404</p>
-      <h1 className="mt-2 text-2xl font-semibold">ページが見つかりません</h1>
+      <h1 className={`mt-2 ${pageTitleClass}`}>ページが見つかりません</h1>
       <p className="mt-4 text-foreground/70">
         お探しのタスクは存在しないか、URL が正しくない可能性があります。
       </p>

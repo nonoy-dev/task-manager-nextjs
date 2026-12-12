@@ -13,7 +13,7 @@ export default async function ConfirmEmailPage({
     typeof rawToken === "string" && rawToken.length > 0 ? rawToken : null;
 
   return (
-    <main className="mx-auto w-full max-w-md p-8">
+    <main className="mx-auto w-full max-w-md p-4 sm:p-8">
       <ConfirmEmailClient token={token} />
     </main>
   );

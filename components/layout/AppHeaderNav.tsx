@@ -20,7 +20,7 @@ export function AppHeaderNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center gap-4" aria-label="メイン">
+    <nav className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="メイン">
       {NAV_LINKS.map(({ href, label }) => {
         const active = isActivePath(pathname, href);
 

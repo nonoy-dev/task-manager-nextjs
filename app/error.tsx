@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { appMainClass } from "@/components/layout/appShell";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 
 export default function ErrorPage({
@@ -16,7 +17,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main className="p-8">
+    <main className={appMainClass}>
       <ErrorBanner
         title="ページの表示に失敗しました"
         message="しばらくしてから再試行してください。"
