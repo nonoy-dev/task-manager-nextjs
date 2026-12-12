@@ -57,8 +57,8 @@ RSpec.describe "Api::Dashboard", type: :request do
 
         expect(response).to have_http_status(:ok)
         json = response.parsed_body
-        expect(json["overdue"].map { |row| row["title"] }).to eq(["Overdue task"])
-        expect(json["due_today"].map { |row| row["title"] }).to eq(["Due today"])
+        expect(json["overdue"].map { |row| row["title"] }).to eq([ "Overdue task" ])
+        expect(json["due_today"].map { |row| row["title"] }).to eq([ "Due today" ])
         expect(json["meta"]).to eq(
           "overdue" => 1,
           "due_today" => 1,
@@ -124,7 +124,7 @@ RSpec.describe "Api::Dashboard", type: :request do
 
         expect(response).to have_http_status(:ok)
         json = response.parsed_body
-        expect(json["overdue"].map { |row| row["title"] }).to eq(["Mine overdue"])
+        expect(json["overdue"].map { |row| row["title"] }).to eq([ "Mine overdue" ])
         expect(json["due_today"]).to eq([])
         expect(json["meta"]).to eq(
           "overdue" => 1,

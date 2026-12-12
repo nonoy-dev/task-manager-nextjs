@@ -71,7 +71,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:ok)
         titles = response.parsed_body["tasks"].map { |task| task["title"] }
-        expect(titles).to eq(["Mine"])
+        expect(titles).to eq([ "Mine" ])
       end
 
       it "filters by partial title match case-insensitively" do
@@ -186,17 +186,17 @@ RSpec.describe "Api::Tasks", type: :request do
         get api_tasks_path, params: { tag: "urgent" }
 
         expect(response).to have_http_status(:ok)
-        expect(response.parsed_body["tasks"].map { |task| task["title"] }).to eq(["A"])
+        expect(response.parsed_body["tasks"].map { |task| task["title"] }).to eq([ "A" ])
         expect(response.parsed_body["meta"]["tag_counts"]).to eq(
           [
             { "name" => "work", "count" => 2 },
-            { "name" => "urgent", "count" => 1 },
+            { "name" => "urgent", "count" => 1 }
           ],
         )
       end
 
       it "filters by an exact normalized tag and strips the tag param" do
-        create(:task, user: user, title: "Tagged", status: :todo, priority: :low, tag_names: [" work ", " urgent"])
+        create(:task, user: user, title: "Tagged", status: :todo, priority: :low, tag_names: [ " work ", " urgent" ])
         create(:task, user: user, title: "Other tag", status: :todo, priority: :low, tag_names: %w[personal])
         create(:task, user: user, title: "Substring", status: :todo, priority: :low, tag_names: %w[network])
         create(:task, user: user, title: "Different case", status: :todo, priority: :low, tag_names: %w[Work])
@@ -238,19 +238,19 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:ok)
         titles = response.parsed_body["tasks"].map { |task| task["title"] }
-        expect(titles).to eq(["Mine"])
+        expect(titles).to eq([ "Mine" ])
       end
 
       it "keeps title search independent when tag is also present" do
         create(:task, user: user, title: "Meeting notes", status: :todo, priority: :low, tag_names: %w[personal])
-        create(:task, user: user, title: "Meeting tagged", status: :todo, priority: :low, tag_names: ["work", " urgent"])
+        create(:task, user: user, title: "Meeting tagged", status: :todo, priority: :low, tag_names: [ "work", " urgent" ])
         create(:task, user: user, title: "Other tagged", status: :todo, priority: :low, tag_names: %w[work])
 
         get api_tasks_path, params: { q: "meeting", tag: "work" }
 
         expect(response).to have_http_status(:ok)
         titles = response.parsed_body["tasks"].map { |task| task["title"] }
-        expect(titles).to eq(["Meeting tagged"])
+        expect(titles).to eq([ "Meeting tagged" ])
       end
 
       it "ignores invalid project param" do
@@ -337,7 +337,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:ok)
         json = response.parsed_body["tasks"]
-        expect(json.map { |row| row["title"] }).to eq(["Sooner due", "Later due"])
+        expect(json.map { |row| row["title"] }).to eq([ "Sooner due", "Later due" ])
       end
 
       it "defaults invalid sort key to created_at ordering" do
@@ -372,7 +372,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
           expect(response).to have_http_status(:ok)
           json = response.parsed_body
-          expect(json["tasks"].map { |row| row["title"] }).to eq(["Task 21"])
+          expect(json["tasks"].map { |row| row["title"] }).to eq([ "Task 21" ])
           expect(json["meta"]).to include(
             "page" => 2,
             "per_page" => 20,
@@ -389,7 +389,7 @@ RSpec.describe "Api::Tasks", type: :request do
           expect(response).to have_http_status(:ok)
           json = response.parsed_body
           expect(json["tasks"].map { |row| row["title"] }).to eq(
-            ["Task 21", "Task 22", "Task 23", "Task 24", "Task 25"],
+            [ "Task 21", "Task 22", "Task 23", "Task 24", "Task 25" ],
           )
           expect(json["meta"]).to include(
             "page" => 2,
@@ -462,13 +462,13 @@ RSpec.describe "Api::Tasks", type: :request do
             status: "done",
             page: 1,
             sort: "created_at",
-            direction: "asc",
+            direction: "asc"
           }
 
           expect(response).to have_http_status(:ok)
           json = response.parsed_body
           expect(json["tasks"].map { |row| row["title"] }).to eq(
-            ["Done 01", "Done 02", "Done 03"],
+            [ "Done 01", "Done 02", "Done 03" ],
           )
           expect(json["meta"]).to include(
             "page" => 1,
@@ -560,8 +560,8 @@ RSpec.describe "Api::Tasks", type: :request do
                    description: "Details",
                    status: "todo",
                    priority: "medium",
-                   tags: ["Work", " urgent "],
-                 },
+                   tags: [ "Work", " urgent " ]
+                 }
                },
                as: :json
         }.to change { user.tasks.count }.by(1)
@@ -583,8 +583,8 @@ RSpec.describe "Api::Tasks", type: :request do
                  title: "Has due date",
                  status: "todo",
                  priority: "low",
-                 due_date: "2026-12-01",
-               },
+                 due_date: "2026-12-01"
+               }
              },
              as: :json
 
@@ -601,8 +601,8 @@ RSpec.describe "Api::Tasks", type: :request do
              params: {
                task: {
                  title: "Scoped create",
-                 user_id: other.id,
-               },
+                 user_id: other.id
+               }
              },
              as: :json
 
@@ -619,7 +619,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(
-          "title" => ["can't be blank"],
+          "title" => [ "can't be blank" ],
         )
       end
 
@@ -632,7 +632,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(
-          "title" => ["is too long (maximum is 50 characters)"],
+          "title" => [ "is too long (maximum is 50 characters)" ],
         )
       end
 
@@ -642,15 +642,15 @@ RSpec.describe "Api::Tasks", type: :request do
                params: {
                  task: {
                    title: "Ok title",
-                   description: "a" * 301,
-                 },
+                   description: "a" * 301
+                 }
                },
                as: :json
         }.not_to change(Task, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(
-          "description" => ["is too long (maximum is 300 characters)"],
+          "description" => [ "is too long (maximum is 300 characters)" ],
         )
       end
 
@@ -660,15 +660,15 @@ RSpec.describe "Api::Tasks", type: :request do
                params: {
                  task: {
                    title: "Ok title",
-                   tags: ["a" * 21],
-                 },
+                   tags: [ "a" * 21 ]
+                 }
                },
                as: :json
         }.not_to change(Task, :count)
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(
-          "tags" => ["is too long (maximum is 20 characters)"],
+          "tags" => [ "is too long (maximum is 20 characters)" ],
         )
       end
 
@@ -679,8 +679,8 @@ RSpec.describe "Api::Tasks", type: :request do
                  task: {
                    title: "Optional fields blank",
                    description: "",
-                   tags: [],
-                 },
+                   tags: []
+                 }
                },
                as: :json
         }.to change { user.tasks.count }.by(1)
@@ -697,8 +697,8 @@ RSpec.describe "Api::Tasks", type: :request do
                  title: "With project",
                  status: "todo",
                  priority: "low",
-                 project_id: project.id,
-               },
+                 project_id: project.id
+               }
              },
              as: :json
 
@@ -716,8 +716,8 @@ RSpec.describe "Api::Tasks", type: :request do
                task: {
                  title: "No project",
                  status: "todo",
-                 priority: "low",
-               },
+                 priority: "low"
+               }
              },
              as: :json
 
@@ -737,8 +737,8 @@ RSpec.describe "Api::Tasks", type: :request do
                params: {
                  task: {
                    title: "Bad project",
-                   project_id: other_project.id,
-                 },
+                   project_id: other_project.id
+                 }
                },
                as: :json
         }.not_to change(Task, :count)
@@ -828,7 +828,7 @@ RSpec.describe "Api::Tasks", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to eq(
-          "title" => ["can't be blank"],
+          "title" => [ "can't be blank" ],
         )
         expect(task.reload.title).to eq("Keep")
       end

@@ -70,7 +70,7 @@ module Api
     end
 
     def projects_list_cache_key
-      ["projects", "user", current_user.id, "list"]
+      [ "projects", "user", current_user.id, "list" ]
     end
 
     def open_task_counts_by_project_id(project_ids)

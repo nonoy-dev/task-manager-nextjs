@@ -16,7 +16,7 @@ RSpec.describe Task, type: :model do
         [
           { "name" => "work", "count" => 2 },
           { "name" => "personal", "count" => 1 },
-          { "name" => "urgent", "count" => 1 },
+          { "name" => "urgent", "count" => 1 }
         ],
       )
     end
@@ -27,14 +27,14 @@ RSpec.describe Task, type: :model do
       create(:task, user: user, title: "Mine", tag_names: %w[work])
 
       expect(Task.tag_counts_for(user.tasks)).to eq(
-        [{ "name" => "work", "count" => 1 }],
+        [ { "name" => "work", "count" => 1 } ],
       )
     end
   end
 
   describe "tag names" do
     it "trims and lowercases names and keeps first-seen order" do
-      task = create(:task, user: user, tag_names: [" work ", "Urgent", " work "])
+      task = create(:task, user: user, tag_names: [ " work ", "Urgent", " work " ])
 
       expect(task.reload.tag_names).to eq(%w[work urgent])
     end
@@ -65,15 +65,15 @@ RSpec.describe Task, type: :model do
       duplicate = user.tags.build(name: "work")
 
       expect(duplicate).not_to be_valid
-      expect(duplicate.errors[:name]).to eq(["has already been taken"])
+      expect(duplicate.errors[:name]).to eq([ "has already been taken" ])
       expect {
         Tag.insert_all!([
           {
             user_id: user.id,
             name: "work",
             created_at: Time.current,
-            updated_at: Time.current,
-          },
+            updated_at: Time.current
+          }
         ])
       }.to raise_error(ActiveRecord::RecordNotUnique)
     end
@@ -93,8 +93,8 @@ RSpec.describe Task, type: :model do
             user_id: user.id,
             position: 0,
             created_at: Time.current,
-            updated_at: Time.current,
-          },
+            updated_at: Time.current
+          }
         ])
       }.to raise_error(ActiveRecord::InvalidForeignKey)
     end
@@ -109,8 +109,8 @@ RSpec.describe Task, type: :model do
             user_id: user.id,
             name: "Work",
             created_at: Time.current,
-            updated_at: Time.current,
-          },
+            updated_at: Time.current
+          }
         ])
       }.to raise_error(ActiveRecord::StatementInvalid)
     end
@@ -137,8 +137,8 @@ RSpec.describe Task, type: :model do
             user_id: user.id,
             position: 0,
             created_at: Time.current,
-            updated_at: Time.current,
-          },
+            updated_at: Time.current
+          }
         ])
       }.to raise_error(ActiveRecord::RecordNotUnique)
     end
@@ -146,24 +146,24 @@ RSpec.describe Task, type: :model do
     it "replaces tags on update and drops names no task uses" do
       task = create(:task, user: user, tag_names: %w[personal])
 
-      task.update!(tag_names: ["  home ", " chores  "])
+      task.update!(tag_names: [ "  home ", " chores  " ])
 
       expect(task.reload.tag_names).to eq(%w[home chores])
       expect(user.tags.pluck(:name)).to contain_exactly("home", "chores")
     end
 
     it "stores no tags when the list is blank" do
-      task = create(:task, user: user, tag_names: [" ", ""])
+      task = create(:task, user: user, tag_names: [ " ", "" ])
 
       expect(task.reload.tag_names).to eq([])
       expect(user.tags).to be_empty
     end
 
     it "rejects a tag longer than 20 characters" do
-      task = build(:task, user: user, tag_names: ["a" * 21])
+      task = build(:task, user: user, tag_names: [ "a" * 21 ])
 
       expect(task).not_to be_valid
-      expect(task.errors[:tags]).to eq(["is too long (maximum is 20 characters)"])
+      expect(task.errors[:tags]).to eq([ "is too long (maximum is 20 characters)" ])
     end
   end
 end
