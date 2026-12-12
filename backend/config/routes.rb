@@ -8,7 +8,6 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   namespace :api do
-    get :health, to: "health#show"
     resource :session, only: %i[create show destroy]
     resources :users, only: :create
     resource :email_confirmation, only: :create
