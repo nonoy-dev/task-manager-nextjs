@@ -35,4 +35,41 @@ RSpec.describe ApplicationController, type: :controller do
       )
     end
   end
+
+  describe "unexpected errors" do
+    controller(ApplicationController) do
+      def index
+        raise "boom for friendly error page"
+      end
+
+      def show
+        raise ActiveRecord::RecordNotFound, "missing row"
+      end
+    end
+
+    before do
+      routes.draw do
+        get "anonymous" => "anonymous#index"
+        get "anonymous/:id" => "anonymous#show"
+      end
+    end
+
+    it "returns friendly JSON without exception details when not local" do
+      allow(Rails.application.config).to receive(:consider_all_requests_local).and_return(false)
+
+      get :index
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(response.parsed_body).to eq(
+        "error" => "しばらくしてから再試行してください。",
+      )
+      expect(response.body).not_to include("boom for friendly error page")
+    end
+
+    it "does not turn RecordNotFound into the friendly 500 response" do
+      allow(Rails.application.config).to receive(:consider_all_requests_local).and_return(false)
+
+      expect { get :show, params: { id: "1" } }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
 end

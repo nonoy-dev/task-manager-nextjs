@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-sm font-medium text-foreground/50">404</p>
       <h1 className={`mt-2 ${pageTitleClass}`}>ページが見つかりません</h1>
       <p className="mt-4 text-foreground/70">
-        お探しのタスクは存在しないか、URL が正しくない可能性があります。
+        お探しのページは存在しないか、URL が正しくない可能性があります。
       </p>
       <Link
         href="/"
