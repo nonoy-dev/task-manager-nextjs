@@ -1,3 +1,4 @@
+import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
 import { RefreshableErrorBanner } from "@/components/shared/ErrorBanner";
 import { TaskCreateModal } from "@/components/tasks/TaskCreateModal";
 import { TaskFilterForm } from "@/components/tasks/TaskFilterForm";
@@ -52,9 +53,9 @@ export default async function Home({ searchParams }: HomeProps) {
   }
 
   return (
-    <main className="p-8">
+    <main className={appMainClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">タスク一覧</h1>
+        <h1 className={pageTitleClass}>タスク一覧</h1>
         {!unauthorized ? (
           <TaskCreateModal
             projects={projects}
@@ -74,9 +75,9 @@ export default async function Home({ searchParams }: HomeProps) {
           />
         </div>
       ) : (
-        <div className="mt-4 flex flex-row gap-4">
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row">
           {meta && meta.tag_counts.length > 0 ? (
-            <div className="w-36 shrink-0 sm:w-40">
+            <div className="w-full shrink-0 lg:w-40">
               <TaskTagSidebar tags={meta.tag_counts} listQuery={query} />
             </div>
           ) : null}

@@ -1,3 +1,4 @@
+import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
 import { ProjectsManager } from "@/components/projects/ProjectsManager";
 import { RefreshableErrorBanner } from "@/components/shared/ErrorBanner";
 import { fetchProjects } from "@/lib/api/projects.server";
@@ -23,8 +24,8 @@ export default async function ProjectsPage() {
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">プロジェクト</h1>
+    <main className={appMainClass}>
+      <h1 className={pageTitleClass}>プロジェクト</h1>
       {listError ? (
         <div className="mt-4">
           <RefreshableErrorBanner

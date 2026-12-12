@@ -1,4 +1,5 @@
 import { AttentionTaskList } from "@/components/dashboard/AttentionTaskList";
+import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
 import { RefreshableErrorBanner } from "@/components/shared/ErrorBanner";
 import { fetchDashboard } from "@/lib/api/dashboard";
 import {
@@ -30,8 +31,8 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">要対応</h1>
+    <main className={appMainClass}>
+      <h1 className={pageTitleClass}>要対応</h1>
       {listError ? (
         <div className="mt-4">
           <RefreshableErrorBanner
