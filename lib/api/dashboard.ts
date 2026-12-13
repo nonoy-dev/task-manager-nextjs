@@ -1,10 +1,10 @@
 import "server-only";
 
 import {
-  NETWORK_ERROR_MESSAGE,
   SERVER_ERROR_MESSAGE,
   UNAUTHORIZED_MESSAGE,
 } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import { sessionCookieHeader } from "@/lib/auth/sessionCookieHeader";
 import {
   parseDashboardResponse,
@@ -25,23 +25,11 @@ function fetchDashboardError(status: number): Error {
   return new Error(SERVER_ERROR_MESSAGE);
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
 export async function fetchDashboard(): Promise<DashboardResponse> {
-  const res = await withNetworkError(
-    fetch(dashboardUrl(), {
-      cache: "no-store",
-      headers: await sessionCookieHeader(),
-    }),
-  );
+  const res = await apiFetch(dashboardUrl(), {
+    cache: "no-store",
+    headers: await sessionCookieHeader(),
+  });
 
   if (!res.ok) {
     throw fetchDashboardError(res.status);

@@ -1,4 +1,5 @@
-import { NETWORK_ERROR_MESSAGE, UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import type { ProjectFormErrors } from "@/lib/projects/validateProjectForm";
 import {
   parseProjectDto,
@@ -89,26 +90,14 @@ async function throwProjectMutationError(
   throw new Error(fallback);
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
 export async function createProject(
   input: ProjectMutationInput,
 ): Promise<ProjectDto> {
-  const res = await withNetworkError(
-    fetch(PROJECTS_API_PATH, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(projectMutationBody(input)),
-    }),
-  );
+  const res = await apiFetch(PROJECTS_API_PATH, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(projectMutationBody(input)),
+  });
 
   if (!res.ok) {
     await throwProjectMutationError(res, "プロジェクトの作成に失敗しました");
@@ -121,13 +110,11 @@ export async function updateProject(
   id: number,
   input: ProjectMutationInput,
 ): Promise<ProjectDto> {
-  const res = await withNetworkError(
-    fetch(`${PROJECTS_API_PATH}/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(projectMutationBody(input)),
-    }),
-  );
+  const res = await apiFetch(`${PROJECTS_API_PATH}/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(projectMutationBody(input)),
+  });
 
   if (!res.ok) {
     await throwProjectMutationError(res, "プロジェクトの更新に失敗しました");
@@ -137,11 +124,9 @@ export async function updateProject(
 }
 
 export async function deleteProject(id: number): Promise<void> {
-  const res = await withNetworkError(
-    fetch(`${PROJECTS_API_PATH}/${id}`, {
-      method: "DELETE",
-    }),
-  );
+  const res = await apiFetch(`${PROJECTS_API_PATH}/${id}`, {
+    method: "DELETE",
+  });
 
   if (!res.ok) {
     await throwProjectMutationError(res, "プロジェクトの削除に失敗しました");

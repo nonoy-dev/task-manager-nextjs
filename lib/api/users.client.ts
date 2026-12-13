@@ -1,4 +1,4 @@
-import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import type { SessionUser } from "@/lib/api/sessions.client";
 import type { SignupFormErrors } from "@/lib/auth/validateSignupForm";
 
@@ -77,30 +77,18 @@ async function readResponseBody(
   } | null;
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
 export async function createUser(input: SignupInput): Promise<SessionUser> {
-  const res = await withNetworkError(
-    fetch(USERS_API_PATH, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user: {
-          email: input.email.trim(),
-          password: input.password,
-        },
-      }),
+  const res = await apiFetch(USERS_API_PATH, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: {
+        email: input.email.trim(),
+        password: input.password,
+      },
     }),
-  );
+  });
 
   if (res.ok) {
     return (await res.json()) as SessionUser;

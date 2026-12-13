@@ -1,4 +1,5 @@
-import { NETWORK_ERROR_MESSAGE, UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import {
   isApiValidationErrors,
   mapApiValidationErrors,
@@ -105,26 +106,11 @@ async function mutationErrorMessage(
   return fallback;
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
-async function apiFetch(
-  url: string,
-  init?: RequestInit,
-): Promise<Response> {
-  return withNetworkError(
-    fetch(url, {
-      ...init,
-      credentials: "include",
-    }),
-  );
+function clientApiFetch(url: string, init?: RequestInit): Promise<Response> {
+  return apiFetch(url, {
+    ...init,
+    credentials: "include",
+  });
 }
 
 async function submitTaskMutation(
@@ -133,7 +119,7 @@ async function submitTaskMutation(
   input: TaskMutationInput,
   fallback: string,
 ): Promise<TaskDto> {
-  const res = await apiFetch(url, {
+  const res = await clientApiFetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(taskMutationBody(input)),
@@ -168,7 +154,7 @@ export async function updateTask(
 }
 
 export async function deleteTask(id: number): Promise<void> {
-  const res = await apiFetch(tasksUrl(`/${id}`), {
+  const res = await clientApiFetch(tasksUrl(`/${id}`), {
     method: "DELETE",
   });
 
