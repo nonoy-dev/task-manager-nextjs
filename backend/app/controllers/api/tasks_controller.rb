@@ -6,14 +6,7 @@ module Api
     before_action :set_task, only: %i[show update destroy]
 
     def index
-      tasks = current_user_tasks
-      tasks = apply_title_description_search(tasks, params[:q])
-      tasks = apply_status_filter(tasks, params[:status])
-      tasks = apply_priority_filter(tasks, params[:priority])
-      tasks = apply_project_filter(tasks, params[:project])
-      tasks = apply_tag_filter(tasks, params[:tag])
-      tasks = apply_sort(tasks, params[:sort], params[:direction])
-
+      tasks = filtered_tasks
       page = normalize_page(params[:page])
       total = tasks.count
       total_pages = total.zero? ? 0 : (total.to_f / PER_PAGE).ceil
@@ -72,6 +65,16 @@ module Api
       render json: { error: "Task not found" }, status: :not_found
     end
 
+    def filtered_tasks
+      tasks = current_user_tasks
+      tasks = apply_title_description_search(tasks, params[:q])
+      tasks = apply_enum_filter(tasks, :status, params[:status], Task.statuses)
+      tasks = apply_enum_filter(tasks, :priority, params[:priority], Task.priorities)
+      tasks = apply_project_filter(tasks, params[:project])
+      tasks = apply_tag_filter(tasks, params[:tag])
+      apply_sort(tasks, params[:sort], params[:direction])
+    end
+
     def apply_title_description_search(scope, raw_query)
       query = raw_query.to_s.strip
       return scope if query.blank?
@@ -84,20 +87,12 @@ module Api
       )
     end
 
-    def apply_status_filter(scope, raw_status)
-      s = raw_status.to_s.strip
-      return scope if s.blank?
-      return scope unless Task.statuses.key?(s)
+    def apply_enum_filter(scope, column, raw_value, allowed)
+      value = raw_value.to_s.strip
+      return scope if value.blank?
+      return scope unless allowed.key?(value)
 
-      scope.where(status: s)
-    end
-
-    def apply_priority_filter(scope, raw_priority)
-      p = raw_priority.to_s.strip
-      return scope if p.blank?
-      return scope unless Task.priorities.key?(p)
-
-      scope.where(priority: p)
+      scope.where(column => value)
     end
 
     def apply_tag_filter(scope, raw_tag)
