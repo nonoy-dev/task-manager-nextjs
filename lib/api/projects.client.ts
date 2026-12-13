@@ -1,4 +1,5 @@
 import { UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
 import type { ProjectFormErrors } from "@/lib/projects/validateProjectForm";
 import {
@@ -12,22 +13,6 @@ export type ProjectMutationInput = {
 };
 
 export type { ProjectFormErrors };
-
-export class ProjectFieldValidationError extends Error {
-  readonly fieldErrors: ProjectFormErrors;
-
-  constructor(fieldErrors: ProjectFormErrors) {
-    super("ProjectFieldValidationError");
-    this.name = "ProjectFieldValidationError";
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export function isProjectFieldValidationError(
-  error: unknown,
-): error is ProjectFieldValidationError {
-  return error instanceof ProjectFieldValidationError;
-}
 
 const PROJECTS_API_PATH = "/api/projects";
 
@@ -79,7 +64,7 @@ async function throwProjectMutationError(
   if (res.status === 422 && body?.errors) {
     const fieldErrors = mapProjectValidationErrors(body.errors);
     if (Object.keys(fieldErrors).length > 0) {
-      throw new ProjectFieldValidationError(fieldErrors);
+      throw new FieldValidationError(fieldErrors);
     }
   }
 

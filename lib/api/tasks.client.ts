@@ -1,10 +1,10 @@
 import { UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
 import {
   isApiValidationErrors,
   mapApiValidationErrors,
 } from "@/lib/tasks/mapApiValidationErrors";
-import type { TaskFormErrors } from "@/lib/tasks/validateTaskForm";
 import {
   parseTaskDto,
   type TaskDto,
@@ -23,22 +23,6 @@ export type TaskMutationInput = {
 };
 
 export const TASK_NOT_FOUND_MESSAGE = "Task not found";
-
-export class TaskFieldValidationError extends Error {
-  readonly fieldErrors: TaskFormErrors;
-
-  constructor(fieldErrors: TaskFormErrors) {
-    super("TaskFieldValidationError");
-    this.name = "TaskFieldValidationError";
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export function isTaskFieldValidationError(
-  error: unknown,
-): error is TaskFieldValidationError {
-  return error instanceof TaskFieldValidationError;
-}
 
 const TASKS_API_PATH = "/api/tasks";
 
@@ -83,7 +67,7 @@ async function throwTaskMutationError(
   if (res.status === 422 && body?.errors && isApiValidationErrors(body.errors)) {
     const fieldErrors = mapApiValidationErrors(body.errors);
     if (Object.keys(fieldErrors).length > 0) {
-      throw new TaskFieldValidationError(fieldErrors);
+      throw new FieldValidationError(fieldErrors);
     }
   }
 

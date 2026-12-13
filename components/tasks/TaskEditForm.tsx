@@ -11,10 +11,8 @@ import {
   FormTextField,
 } from "@/components/shared/form";
 import { readApiClientError } from "@/lib/api/errors";
-import {
-  isTaskFieldValidationError,
-  updateTask,
-} from "@/lib/api/tasks.client";
+import { isFieldValidationError } from "@/lib/api/fieldValidationError";
+import { updateTask } from "@/lib/api/tasks.client";
 import { projectSelectOptions } from "@/lib/tasks/projectSelectOptions";
 import {
   TASK_PRIORITY_OPTIONS,
@@ -80,7 +78,7 @@ export function TaskEditForm({
       await updateTask(task.id, nextValues);
       router.push("/");
     } catch (error) {
-      if (isTaskFieldValidationError(error)) {
+      if (isFieldValidationError(error)) {
         setErrors(error.fieldErrors);
         return;
       }

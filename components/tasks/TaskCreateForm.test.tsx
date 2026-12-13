@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
-import { TaskFieldValidationError } from "@/lib/api/tasks.client";
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { TaskCreateForm } from "./TaskCreateForm";
 
 vi.mock("next/navigation", () => ({
@@ -55,7 +55,7 @@ describe("TaskCreateForm", () => {
   it("shows API field validation errors under the matching fields", async () => {
     const user = userEvent.setup();
     createTaskMock.mockRejectedValueOnce(
-      new TaskFieldValidationError({
+      new FieldValidationError({
         title: "タイトルは50文字以内で入力してください",
       }),
     );

@@ -1,3 +1,4 @@
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
 import type { SessionUser } from "@/lib/api/sessions.client";
 import type { SignupFormErrors } from "@/lib/auth/validateSignupForm";
@@ -6,22 +7,6 @@ export type SignupInput = {
   email: string;
   password: string;
 };
-
-export class UserFieldValidationError extends Error {
-  readonly fieldErrors: SignupFormErrors;
-
-  constructor(fieldErrors: SignupFormErrors) {
-    super("UserFieldValidationError");
-    this.name = "UserFieldValidationError";
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export function isUserFieldValidationError(
-  error: unknown,
-): error is UserFieldValidationError {
-  return error instanceof UserFieldValidationError;
-}
 
 const USERS_API_PATH = "/api/users";
 
@@ -98,7 +83,7 @@ export async function createUser(input: SignupInput): Promise<SessionUser> {
   if (res.status === 422 && body?.errors) {
     const fieldErrors = mapUserValidationErrors(body.errors);
     if (Object.keys(fieldErrors).length > 0) {
-      throw new UserFieldValidationError(fieldErrors);
+      throw new FieldValidationError(fieldErrors);
     }
   }
 

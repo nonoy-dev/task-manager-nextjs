@@ -8,10 +8,10 @@ import {
   FormTextField,
 } from "@/components/shared/form";
 import { readApiClientError } from "@/lib/api/errors";
+import { isFieldValidationError } from "@/lib/api/fieldValidationError";
 import {
   createProject,
   deleteProject,
-  isProjectFieldValidationError,
   updateProject,
   type ProjectFormErrors,
   type ProjectMutationInput,
@@ -108,7 +108,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
       setCreateValues(emptyForm);
       router.refresh();
     } catch (error) {
-      if (isProjectFieldValidationError(error)) {
+      if (isFieldValidationError(error)) {
         setCreateErrors(error.fieldErrors);
         return;
       }
@@ -149,7 +149,7 @@ export function ProjectsManager({ initialProjects }: ProjectsManagerProps) {
       cancelEdit();
       router.refresh();
     } catch (error) {
-      if (isProjectFieldValidationError(error)) {
+      if (isFieldValidationError(error)) {
         setEditErrors(error.fieldErrors);
         return;
       }

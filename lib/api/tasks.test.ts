@@ -12,9 +12,9 @@ import {
   NETWORK_ERROR_MESSAGE,
   UNAUTHORIZED_MESSAGE,
 } from "./errors";
+import { FieldValidationError } from "./fieldValidationError";
 import {
   createTask,
-  TaskFieldValidationError,
   TASK_NOT_FOUND_MESSAGE,
   taskMutationBody,
 } from "./tasks.client";
@@ -62,7 +62,7 @@ describe("task API fetch errors", () => {
     await expect(createTask(sampleInput)).rejects.toThrow(NETWORK_ERROR_MESSAGE);
   });
 
-  it("createTask throws TaskFieldValidationError on keyed 422", async () => {
+  it("createTask throws FieldValidationError on keyed 422", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(() =>
       Promise.resolve(
         mockResponse(422, {
@@ -74,7 +74,7 @@ describe("task API fetch errors", () => {
     );
 
     const error = await createTask(sampleInput).catch((value) => value);
-    expect(error).toBeInstanceOf(TaskFieldValidationError);
+    expect(error).toBeInstanceOf(FieldValidationError);
     expect(error).toMatchObject({
       fieldErrors: {
         title: "タイトルは必須です",

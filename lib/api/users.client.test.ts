@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FieldValidationError, isFieldValidationError } from "./fieldValidationError";
 import { NETWORK_ERROR_MESSAGE } from "./errors";
-import {
-  createUser,
-  isUserFieldValidationError,
-  UserFieldValidationError,
-} from "./users.client";
+import { createUser } from "./users.client";
 
 function mockResponse(status: number, body?: unknown): Response {
   return new Response(body !== undefined ? JSON.stringify(body) : null, {
@@ -50,8 +47,8 @@ describe("createUser", () => {
     await expect(
       createUser({ email: "taken@example.com", password: "password1" }),
     ).rejects.toSatisfy((error: unknown) => {
-      expect(isUserFieldValidationError(error)).toBe(true);
-      expect((error as UserFieldValidationError).fieldErrors).toEqual({
+      expect(isFieldValidationError(error)).toBe(true);
+      expect((error as FieldValidationError).fieldErrors).toEqual({
         email: "このメールアドレスは既に登録されています",
       });
       return true;
@@ -68,8 +65,8 @@ describe("createUser", () => {
     await expect(
       createUser({ email: "new@example.com", password: "short" }),
     ).rejects.toSatisfy((error: unknown) => {
-      expect(isUserFieldValidationError(error)).toBe(true);
-      expect((error as UserFieldValidationError).fieldErrors).toEqual({
+      expect(isFieldValidationError(error)).toBe(true);
+      expect((error as FieldValidationError).fieldErrors).toEqual({
         password: "パスワードは8文字以上で入力してください",
       });
       return true;
@@ -86,8 +83,8 @@ describe("createUser", () => {
     await expect(
       createUser({ email: "new@example.com", password: "password" }),
     ).rejects.toSatisfy((error: unknown) => {
-      expect(isUserFieldValidationError(error)).toBe(true);
-      expect((error as UserFieldValidationError).fieldErrors).toEqual({
+      expect(isFieldValidationError(error)).toBe(true);
+      expect((error as FieldValidationError).fieldErrors).toEqual({
         password: "パスワードは英字と数字を両方含めてください",
       });
       return true;

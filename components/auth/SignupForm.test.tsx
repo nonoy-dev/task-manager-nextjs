@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
-import { UserFieldValidationError } from "@/lib/api/users.client";
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { SignupForm } from "./SignupForm";
 
 const { createUserMock } = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ describe("SignupForm", () => {
   it("shows field errors from the API under the matching fields", async () => {
     const user = userEvent.setup();
     createUserMock.mockRejectedValueOnce(
-      new UserFieldValidationError({
+      new FieldValidationError({
         email: "このメールアドレスは既に登録されています",
       }),
     );
