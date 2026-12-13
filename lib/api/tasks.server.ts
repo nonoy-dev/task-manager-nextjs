@@ -1,10 +1,10 @@
 import "server-only";
 
 import {
-  NETWORK_ERROR_MESSAGE,
   SERVER_ERROR_MESSAGE,
   UNAUTHORIZED_MESSAGE,
 } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import { TASK_NOT_FOUND_MESSAGE } from "@/lib/api/tasks.client";
 import { sessionCookieHeader } from "@/lib/auth/sessionCookieHeader";
 import {
@@ -32,23 +32,6 @@ function fetchTasksError(status: number): Error {
     return new Error(UNAUTHORIZED_MESSAGE);
   }
   return new Error(SERVER_ERROR_MESSAGE);
-}
-
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
-async function apiFetch(
-  url: string,
-  init?: RequestInit,
-): Promise<Response> {
-  return withNetworkError(fetch(url, init));
 }
 
 export async function fetchTasks(

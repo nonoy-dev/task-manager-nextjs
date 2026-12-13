@@ -9,17 +9,16 @@ import {
   FormTextArea,
   FormTextField,
 } from "@/components/shared/form";
-import { readApiClientError } from "@/lib/api/errors";
-import {
-  createTask,
-  isTaskFieldValidationError,
-} from "@/lib/api/tasks.client";
+import { createTask } from "@/lib/api/tasks.client";
 import { projectSelectOptions } from "@/lib/tasks/projectSelectOptions";
+import {
+  prepareTaskFormValues,
+  taskSubmitErrorState,
+} from "@/lib/tasks/taskFormSubmit";
 import {
   TASK_PRIORITY_OPTIONS,
   TASK_STATUS_OPTIONS,
 } from "@/lib/tasks/taskLabels";
-import { normalizeTagList } from "@/lib/tasks/suggestTags";
 import {
   DESCRIPTION_MAX_LENGTH,
   TITLE_MAX_LENGTH,
@@ -64,11 +63,7 @@ export function TaskCreateForm({
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const nextValues = {
-      ...values,
-      tags: normalizeTagList([...values.tags, values.tagDraft]),
-      tagDraft: "",
-    };
+    const nextValues = prepareTaskFormValues(values);
     setValues(nextValues);
 
     const nextErrors = validateFormValues(nextValues);
@@ -87,12 +82,15 @@ export function TaskCreateForm({
       onCreated();
       router.refresh();
     } catch (error) {
-      if (isTaskFieldValidationError(error)) {
-        setErrors(error.fieldErrors);
+      const submitState = taskSubmitErrorState(
+        error,
+        "タスクの作成に失敗しました",
+      );
+      if (submitState.fieldErrors) {
+        setErrors(submitState.fieldErrors);
         return;
       }
-
-      setSubmitError(readApiClientError(error, "タスクの作成に失敗しました"));
+      setSubmitError(submitState.submitError ?? null);
     } finally {
       setIsSubmitting(false);
     }

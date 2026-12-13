@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
 
 export type SignupFormValues = {
   email: string;
@@ -47,20 +48,6 @@ const signupFormSchema = z.object({
     ),
 });
 
-function formErrorsFromZod(error: z.ZodError): SignupFormErrors {
-  const errors: SignupFormErrors = {};
-
-  for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key !== "string" || errors[key as keyof SignupFormValues]) {
-      continue;
-    }
-    errors[key as keyof SignupFormValues] = issue.message;
-  }
-
-  return errors;
-}
-
 export function validateSignupValues(
   values: SignupFormValues,
 ): SignupFormErrors {
@@ -68,5 +55,5 @@ export function validateSignupValues(
   if (result.success) {
     return {};
   }
-  return formErrorsFromZod(result.error);
+  return formErrorsFromZod<keyof SignupFormValues>(result.error);
 }

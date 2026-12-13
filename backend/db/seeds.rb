@@ -26,7 +26,7 @@ seed_tasks = [
     priority: :medium,
     due_date: Time.zone.today + 2,
     tag_names: %w[personal errand],
-    project: personal,
+    project: personal
   },
   {
     title: "Prepare sprint report",
@@ -35,7 +35,7 @@ seed_tasks = [
     priority: :high,
     due_date: Time.zone.today + 1,
     tag_names: %w[work report],
-    project: work,
+    project: work
   },
   {
     title: "Book health checkup",
@@ -44,8 +44,8 @@ seed_tasks = [
     priority: :low,
     due_date: Time.zone.today - 7,
     tag_names: %w[personal health],
-    project: nil,
-  },
+    project: nil
+  }
 ]
 
 seed_tasks.each do |attrs|

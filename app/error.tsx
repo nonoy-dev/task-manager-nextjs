@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { appMainClass } from "@/components/layout/appShell";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { SERVER_ERROR_MESSAGE } from "@/lib/api/errors";
 
 export default function ErrorPage({
   error,
@@ -20,7 +21,7 @@ export default function ErrorPage({
     <main className={appMainClass}>
       <ErrorBanner
         title="ページの表示に失敗しました"
-        message="しばらくしてから再試行してください。"
+        message={SERVER_ERROR_MESSAGE}
         onRetry={() => retry()}
       />
       <Link

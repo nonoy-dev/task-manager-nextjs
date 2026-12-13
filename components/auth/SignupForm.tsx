@@ -5,10 +5,8 @@ import { useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { FormTextField } from "@/components/shared/form";
 import { readApiClientError } from "@/lib/api/errors";
-import {
-  createUser,
-  isUserFieldValidationError,
-} from "@/lib/api/users.client";
+import { isFieldValidationError } from "@/lib/api/fieldValidationError";
+import { createUser } from "@/lib/api/users.client";
 import {
   validateSignupValues,
   type SignupFormErrors,
@@ -47,7 +45,7 @@ export function SignupForm() {
       });
       setIsRegistered(true);
     } catch (error) {
-      if (isUserFieldValidationError(error)) {
+      if (isFieldValidationError(error)) {
         setErrors(error.fieldErrors);
         return;
       }

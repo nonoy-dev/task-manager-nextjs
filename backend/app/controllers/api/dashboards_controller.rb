@@ -10,8 +10,8 @@ module Api
         due_today: due_today,
         meta: {
           overdue: overdue.size,
-          due_today: due_today.size,
-        },
+          due_today: due_today.size
+        }
       }
     end
 
@@ -24,7 +24,7 @@ module Api
       overdue = scope.where("due_date < ?", today).to_a
       due_today = scope.where(due_date: today).to_a
 
-      [overdue, due_today]
+      [ overdue, due_today ]
     end
   end
 end

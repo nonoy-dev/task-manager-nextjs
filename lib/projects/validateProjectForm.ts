@@ -1,4 +1,5 @@
 import type { ProjectMutationInput } from "@/lib/api/projects.client";
+import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
 import { z } from "zod";
 
 export type ProjectFormValues = ProjectMutationInput;
@@ -27,20 +28,6 @@ const projectFormSchema = z.object({
   ),
 });
 
-function formErrorsFromZod(error: z.ZodError): ProjectFormErrors {
-  const errors: ProjectFormErrors = {};
-
-  for (const issue of error.issues) {
-    const key = issue.path[0];
-    if (typeof key !== "string" || errors[key as keyof ProjectFormValues]) {
-      continue;
-    }
-    errors[key as keyof ProjectFormValues] = issue.message;
-  }
-
-  return errors;
-}
-
 export function validateProjectFormValues(
   values: ProjectFormValues,
 ): ProjectFormErrors {
@@ -48,5 +35,5 @@ export function validateProjectFormValues(
   if (result.success) {
     return {};
   }
-  return formErrorsFromZod(result.error);
+  return formErrorsFromZod<keyof ProjectFormValues>(result.error);
 }

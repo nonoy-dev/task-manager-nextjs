@@ -1,4 +1,5 @@
 import type { TaskMutationInput } from "@/lib/api/tasks.client";
+import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
 import { todayDateString } from "@/lib/tasks/dateUtils";
 import {
   taskPrioritySchema,
@@ -69,20 +70,6 @@ function taskFormSchema(options?: ValidateFormOptions) {
   });
 }
 
-function formErrorsFromZod(error: z.ZodError): TaskFormErrors {
-  const errors: TaskFormErrors = {};
-
-  for (const issue of error.issues) {
-    const rawKey = issue.path[0] === "tagDraft" ? "tags" : issue.path[0];
-    if (typeof rawKey !== "string" || errors[rawKey as keyof TaskFormValues]) {
-      continue;
-    }
-    errors[rawKey as keyof TaskFormValues] = issue.message;
-  }
-
-  return errors;
-}
-
 export function validateFormValues(
   values: TaskFormValues,
   options?: ValidateFormOptions,
@@ -91,5 +78,7 @@ export function validateFormValues(
   if (result.success) {
     return {};
   }
-  return formErrorsFromZod(result.error);
+  return formErrorsFromZod<keyof TaskFormValues>(result.error, {
+    remapPath: (key) => (key === "tagDraft" ? "tags" : key),
+  });
 }

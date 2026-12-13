@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { logout } from "@/lib/api/sessions.client";
@@ -9,17 +8,9 @@ type ErrorBannerProps = {
   title?: string;
   message: string;
   onRetry?: () => void;
-  retryLabel?: string;
-  loginHref?: string;
 };
 
-export function ErrorBanner({
-  title,
-  message,
-  onRetry,
-  retryLabel = "再試行",
-  loginHref,
-}: ErrorBannerProps) {
+export function ErrorBanner({ title, message, onRetry }: ErrorBannerProps) {
   return (
     <div
       className="rounded-lg border border-red-600/30 bg-red-600/10 p-4"
@@ -29,25 +20,15 @@ export function ErrorBanner({
         <p className="text-sm font-medium text-red-600">{title}</p>
       )}
       <p className="mt-1 text-sm text-red-600">{message}</p>
-      {(onRetry != null || loginHref != null) && (
+      {onRetry != null && (
         <div className="mt-3 flex flex-wrap gap-3">
-          {onRetry != null && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="rounded-md border border-red-600/30 px-3 py-1.5 text-sm text-red-600 hover:bg-red-600/10"
-            >
-              {retryLabel}
-            </button>
-          )}
-          {loginHref != null && (
-            <Link
-              href={loginHref}
-              className="rounded-md border border-red-600/30 px-3 py-1.5 text-sm text-red-600 hover:bg-red-600/10"
-            >
-              ログインへ
-            </Link>
-          )}
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md border border-red-600/30 px-3 py-1.5 text-sm text-red-600 hover:bg-red-600/10"
+          >
+            再試行
+          </button>
         </div>
       )}
     </div>

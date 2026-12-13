@@ -1,6 +1,7 @@
 import "server-only";
 
-import { NETWORK_ERROR_MESSAGE, UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { UNAUTHORIZED_MESSAGE } from "@/lib/api/errors";
+import { apiFetch } from "@/lib/api/http";
 import { sessionCookieHeader } from "@/lib/auth/sessionCookieHeader";
 import {
   parseProjectDtos,
@@ -21,23 +22,11 @@ function fetchProjectsError(status: number): Error {
   return new Error(`プロジェクトの取得に失敗しました (${status})`);
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
 export async function fetchProjects(): Promise<ProjectDto[]> {
-  const res = await withNetworkError(
-    fetch(projectsUrl(), {
-      cache: "no-store",
-      headers: await sessionCookieHeader(),
-    }),
-  );
+  const res = await apiFetch(projectsUrl(), {
+    cache: "no-store",
+    headers: await sessionCookieHeader(),
+  });
 
   if (!res.ok) {
     throw fetchProjectsError(res.status);

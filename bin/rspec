@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run backend RSpec in Docker without hand-typing test env vars.
+# Usage: bin/rspec [rspec args...]
+# Example: bin/rspec
+#          bin/rspec spec/controllers/application_controller_spec.rb
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+docker compose run --rm \
+  -e RAILS_ENV=test \
+  -e DATABASE_URL=postgresql://postgres:password@db:5432/task_manager_nextjs_test \
+  -e SECRET_KEY_BASE=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+  api bundle exec rspec "$@"

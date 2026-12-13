@@ -1,4 +1,5 @@
-import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
+import { FieldValidationError } from "@/lib/api/fieldValidationError";
+import { apiFetch } from "@/lib/api/http";
 import type { SessionUser } from "@/lib/api/sessions.client";
 import type { SignupFormErrors } from "@/lib/auth/validateSignupForm";
 
@@ -6,22 +7,6 @@ export type SignupInput = {
   email: string;
   password: string;
 };
-
-export class UserFieldValidationError extends Error {
-  readonly fieldErrors: SignupFormErrors;
-
-  constructor(fieldErrors: SignupFormErrors) {
-    super("UserFieldValidationError");
-    this.name = "UserFieldValidationError";
-    this.fieldErrors = fieldErrors;
-  }
-}
-
-export function isUserFieldValidationError(
-  error: unknown,
-): error is UserFieldValidationError {
-  return error instanceof UserFieldValidationError;
-}
 
 const USERS_API_PATH = "/api/users";
 
@@ -77,30 +62,18 @@ async function readResponseBody(
   } | null;
 }
 
-async function withNetworkError(
-  promise: Promise<Response>,
-): Promise<Response> {
-  try {
-    return await promise;
-  } catch {
-    throw new Error(NETWORK_ERROR_MESSAGE);
-  }
-}
-
 export async function createUser(input: SignupInput): Promise<SessionUser> {
-  const res = await withNetworkError(
-    fetch(USERS_API_PATH, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        user: {
-          email: input.email.trim(),
-          password: input.password,
-        },
-      }),
+  const res = await apiFetch(USERS_API_PATH, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: {
+        email: input.email.trim(),
+        password: input.password,
+      },
     }),
-  );
+  });
 
   if (res.ok) {
     return (await res.json()) as SessionUser;
@@ -110,7 +83,7 @@ export async function createUser(input: SignupInput): Promise<SessionUser> {
   if (res.status === 422 && body?.errors) {
     const fieldErrors = mapUserValidationErrors(body.errors);
     if (Object.keys(fieldErrors).length > 0) {
-      throw new UserFieldValidationError(fieldErrors);
+      throw new FieldValidationError(fieldErrors);
     }
   }
 
