@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   PASSWORD_MIN_LENGTH = 8
   PASSWORD_COMPLEXITY = /\A(?=.*[A-Za-z])(?=.*\d).+\z/
+  RESET_PASSWORD_TOKEN_VALIDITY = 2.hours
 
   has_secure_password
   has_many :projects, dependent: :destroy
@@ -29,6 +30,27 @@ class User < ApplicationRecord
     update!(confirmed_at: Time.current, confirmation_token: nil)
   end
 
+  def issue_password_reset_token!
+    update!(
+      reset_password_token: SecureRandom.urlsafe_base64(32),
+      reset_password_sent_at: Time.current,
+    )
+  end
+
+  def password_reset_token_expired?
+    reset_password_sent_at.blank? ||
+      reset_password_sent_at < RESET_PASSWORD_TOKEN_VALIDITY.ago
+  end
+
+  def reset_password!(new_password)
+    self.password = new_password
+    self.reset_password_token = nil
+    self.reset_password_sent_at = nil
+    self.confirmed_at ||= Time.current
+    self.confirmation_token = nil
+    save
+  end
+
   private
 
   def ensure_confirmation_token
@@ -37,3 +59,4 @@ class User < ApplicationRecord
     self.confirmation_token ||= SecureRandom.urlsafe_base64(32)
   end
 end
+

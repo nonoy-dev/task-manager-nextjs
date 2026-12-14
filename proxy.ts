@@ -9,7 +9,9 @@ export function proxy(request: NextRequest) {
   const isPublicAuthPath =
     pathname === "/login" ||
     pathname === "/signup" ||
-    pathname === "/confirm-email";
+    pathname === "/confirm-email" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password";
 
   if (isPublicAuthPath) {
     return NextResponse.next();

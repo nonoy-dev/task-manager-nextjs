@@ -85,6 +85,15 @@ export function LoginForm() {
           }}
         />
 
+        <p className="text-sm text-foreground/70">
+          <Link
+            href="/forgot-password"
+            className="underline hover:text-foreground"
+          >
+            パスワードを忘れた場合
+          </Link>
+        </p>
+
         {submitError && <ErrorBanner message={submitError} />}
 
         <button
