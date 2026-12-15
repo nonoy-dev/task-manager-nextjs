@@ -12,6 +12,7 @@ Rails.application.routes.draw do
     resources :users, only: :create
     resource :email_confirmation, only: :create
     resource :password_reset, only: %i[create update]
+    resource :password, only: :update
     resource :dashboard, only: :show
     resources :projects, only: %i[index create update destroy]
     resources :tasks, only: %i[index show create update destroy]

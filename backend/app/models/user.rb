@@ -51,6 +51,18 @@ class User < ApplicationRecord
     save
   end
 
+  def change_password!(current_password:, new_password:)
+    unless authenticate(current_password)
+      errors.add(:current_password, "is invalid")
+      return false
+    end
+
+    self.password = new_password
+    self.reset_password_token = nil
+    self.reset_password_sent_at = nil
+    save
+  end
+
   private
 
   def ensure_confirmation_token
