@@ -1,5 +1,7 @@
 module Api
   class UsersController < ApplicationController
+    before_action :authenticate_user!, only: :update
+
     def create
       user = User.new(user_params)
 
@@ -8,6 +10,26 @@ module Api
         render json: { id: user.id, email: user.email }, status: :created
       else
         render json: { errors: user.errors }, status: :unprocessable_content
+      end
+    end
+
+    def update
+      unless current_user.authenticate(params.require(:current_password))
+        render json: { errors: { current_password: ["is invalid"] } },
+               status: :unprocessable_content
+        return
+      end
+
+      if current_user.change_email!(params.require(:email))
+        confirmation_required = !current_user.confirmed?
+        log_confirmation_url(current_user) if confirmation_required
+        render json: {
+          id: current_user.id,
+          email: current_user.email,
+          confirmation_required: confirmation_required,
+        }, status: :ok
+      else
+        render json: { errors: current_user.errors }, status: :unprocessable_content
       end
     end
 

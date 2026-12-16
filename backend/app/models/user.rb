@@ -63,6 +63,15 @@ class User < ApplicationRecord
     save
   end
 
+  def change_email!(new_email)
+    self.email = new_email
+    if will_save_change_to_email?
+      self.confirmed_at = nil
+      self.confirmation_token = SecureRandom.urlsafe_base64(32)
+    end
+    save
+  end
+
   private
 
   def ensure_confirmation_token

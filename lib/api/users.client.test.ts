@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldValidationError, isFieldValidationError } from "./fieldValidationError";
 import { NETWORK_ERROR_MESSAGE } from "./errors";
-import { createUser } from "./users.client";
+import { createUser, updateCurrentUser } from "./users.client";
 
 function mockResponse(status: number, body?: unknown): Response {
   return new Response(body !== undefined ? JSON.stringify(body) : null, {
@@ -101,3 +101,60 @@ describe("createUser", () => {
     ).rejects.toThrow(NETWORK_ERROR_MESSAGE);
   });
 });
+
+describe("updateCurrentUser", () => {
+  it("patches the current user and maps confirmation_required", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(200, {
+        id: 3,
+        email: "new@example.com",
+        confirmation_required: true,
+      }),
+    );
+
+    await expect(
+      updateCurrentUser({
+        email: "  New@Example.com  ",
+        currentPassword: "password1",
+      }),
+    ).resolves.toEqual({
+      id: 3,
+      email: "new@example.com",
+      confirmationRequired: true,
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/user",
+      expect.objectContaining({
+        method: "PATCH",
+        credentials: "include",
+        body: JSON.stringify({
+          email: "New@Example.com",
+          current_password: "password1",
+        }),
+      }),
+    );
+  });
+
+  it("maps an invalid current password error", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(422, {
+        errors: { current_password: ["is invalid"] },
+      }),
+    );
+
+    await expect(
+      updateCurrentUser({
+        email: "new@example.com",
+        currentPassword: "wrong",
+      }),
+    ).rejects.toSatisfy((error: unknown) => {
+      expect(isFieldValidationError(error)).toBe(true);
+      expect((error as FieldValidationError).fieldErrors).toEqual({
+        currentPassword: "現在のパスワードが正しくありません",
+      });
+      return true;
+    });
+  });
+});
+
