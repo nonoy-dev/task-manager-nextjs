@@ -174,3 +174,34 @@ export async function updateCurrentUser(
 
   throw new Error("アカウントの更新に失敗しました");
 }
+
+export async function deleteCurrentUser(
+  currentPassword: string,
+): Promise<void> {
+  const res = await apiFetch(USER_API_PATH, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      current_password: currentPassword,
+    }),
+  });
+
+  if (res.ok || res.status === 204) {
+    return;
+  }
+
+  const body = await readResponseBody(res);
+  if (res.status === 422 && body?.errors) {
+    const fieldErrors = mapUpdateAccountValidationErrors(body.errors);
+    if (Object.keys(fieldErrors).length > 0) {
+      throw new FieldValidationError(fieldErrors);
+    }
+  }
+
+  if (typeof body?.error === "string" && body.error.length > 0) {
+    throw new Error(body.error);
+  }
+
+  throw new Error("アカウントの削除に失敗しました");
+}

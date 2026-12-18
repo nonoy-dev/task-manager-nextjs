@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
+import { DeleteAccountForm } from "@/components/auth/DeleteAccountForm";
 import { UpdateAccountForm } from "@/components/auth/UpdateAccountForm";
 import { appMainClass, pageTitleClass } from "@/components/layout/appShell";
 import {
@@ -43,6 +44,7 @@ export default async function AccountPage() {
         <div className="mt-4 flex flex-col gap-6">
           <UpdateAccountForm initialEmail={email!} />
           <ChangePasswordForm />
+          <DeleteAccountForm />
         </div>
       )}
     </main>

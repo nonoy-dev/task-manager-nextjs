@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldValidationError, isFieldValidationError } from "./fieldValidationError";
 import { NETWORK_ERROR_MESSAGE } from "./errors";
-import { createUser, updateCurrentUser } from "./users.client";
+import {
+  createUser,
+  deleteCurrentUser,
+  updateCurrentUser,
+} from "./users.client";
 
 function mockResponse(status: number, body?: unknown): Response {
   return new Response(body !== undefined ? JSON.stringify(body) : null, {
@@ -155,6 +159,45 @@ describe("updateCurrentUser", () => {
       });
       return true;
     });
+  });
+});
+
+describe("deleteCurrentUser", () => {
+  it("deletes the current user with the current password", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(mockResponse(204));
+
+    await expect(deleteCurrentUser("password1")).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/user",
+      expect.objectContaining({
+        method: "DELETE",
+        credentials: "include",
+        body: JSON.stringify({
+          current_password: "password1",
+        }),
+      }),
+    );
+  });
+
+  it("maps an invalid current password error", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(422, {
+        errors: { current_password: ["is invalid"] },
+      }),
+    );
+
+    await expect(deleteCurrentUser("wrong")).rejects.toSatisfy(
+      (error: unknown) => {
+        expect(isFieldValidationError(error)).toBe(true);
+        expect((error as FieldValidationError).fieldErrors).toEqual({
+          currentPassword: "現在のパスワードが正しくありません",
+        });
+        return true;
+      },
+    );
   });
 });
 

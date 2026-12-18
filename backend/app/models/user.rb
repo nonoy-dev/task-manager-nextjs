@@ -4,8 +4,9 @@ class User < ApplicationRecord
   RESET_PASSWORD_TOKEN_VALIDITY = 2.hours
 
   has_secure_password
-  has_many :projects, dependent: :destroy
+  # Tasks before projects: Project uses restrict_with_error on tasks.
   has_many :tasks, dependent: :destroy
+  has_many :projects, dependent: :destroy
   has_many :tags, dependent: :destroy
 
   normalizes :email, with: ->(email) { email.strip.downcase }
