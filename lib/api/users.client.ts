@@ -1,3 +1,4 @@
+import { RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
 import type { SessionUser } from "@/lib/api/sessions.client";
@@ -119,12 +120,20 @@ export async function createUser(input: SignupInput): Promise<SessionUser> {
     return (await res.json()) as SessionUser;
   }
 
+  if (res.status === 429) {
+    throw new Error(RATE_LIMITED_MESSAGE);
+  }
+
   const body = await readResponseBody(res);
   if (res.status === 422 && body?.errors) {
     const fieldErrors = mapUserValidationErrors(body.errors);
     if (Object.keys(fieldErrors).length > 0) {
       throw new FieldValidationError(fieldErrors);
     }
+  }
+
+  if (body?.error === "Too many requests") {
+    throw new Error(RATE_LIMITED_MESSAGE);
   }
 
   if (typeof body?.error === "string" && body.error.length > 0) {

@@ -1,4 +1,7 @@
-import { NETWORK_ERROR_MESSAGE } from "@/lib/api/errors";
+import {
+  NETWORK_ERROR_MESSAGE,
+  RATE_LIMITED_MESSAGE,
+} from "@/lib/api/errors";
 
 const SESSION_API_PATH = "/api/session";
 
@@ -24,6 +27,10 @@ async function sessionFetch(init: RequestInit): Promise<Response> {
 
 async function loginErrorMessage(res: Response): Promise<string> {
   const body = (await res.json().catch(() => null)) as SessionErrorBody | null;
+
+  if (res.status === 429 || body?.error === "Too many requests") {
+    return RATE_LIMITED_MESSAGE;
+  }
 
   if (body?.error === "Invalid email or password") {
     return "メールアドレスまたはパスワードが正しくありません";

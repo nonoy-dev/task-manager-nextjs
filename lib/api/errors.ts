@@ -8,6 +8,9 @@ export const UNAUTHORIZED_MESSAGE =
 export const SERVER_ERROR_MESSAGE =
   "しばらくしてから再試行してください。";
 
+export const RATE_LIMITED_MESSAGE =
+  "リクエストが多すぎます。しばらくしてから再試行してください。";
+
 export function readApiClientError(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }

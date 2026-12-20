@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldValidationError, isFieldValidationError } from "./fieldValidationError";
-import { NETWORK_ERROR_MESSAGE } from "./errors";
+import { NETWORK_ERROR_MESSAGE, RATE_LIMITED_MESSAGE } from "./errors";
 import {
   createUser,
   deleteCurrentUser,
@@ -103,6 +103,16 @@ describe("createUser", () => {
     await expect(
       createUser({ email: "new@example.com", password: "password1" }),
     ).rejects.toThrow(NETWORK_ERROR_MESSAGE);
+  });
+
+  it("maps rate limit responses", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse(429, { error: "Too many requests" }),
+    );
+
+    await expect(
+      createUser({ email: "new@example.com", password: "password1" }),
+    ).rejects.toThrow(RATE_LIMITED_MESSAGE);
   });
 });
 
