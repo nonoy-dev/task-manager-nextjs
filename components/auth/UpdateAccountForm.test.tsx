@@ -6,8 +6,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { UpdateAccountForm } from "./UpdateAccountForm";
 
-const { updateCurrentUserMock } = vi.hoisted(() => ({
+const { updateCurrentUserMock, pushMock, refreshMock } = vi.hoisted(() => ({
   updateCurrentUserMock: vi.fn(),
+  pushMock: vi.fn(),
+  refreshMock: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: pushMock,
+    refresh: refreshMock,
+  }),
 }));
 
 vi.mock("@/lib/api/users.client", async () => {
@@ -24,9 +33,11 @@ describe("UpdateAccountForm", () => {
   afterEach(() => {
     cleanup();
     updateCurrentUserMock.mockReset();
+    pushMock.mockReset();
+    refreshMock.mockReset();
   });
 
-  it("shows a confirmation message when the email changes", async () => {
+  it("redirects to login after the email changes", async () => {
     const user = userEvent.setup();
     updateCurrentUserMock.mockResolvedValueOnce({
       id: 3,
@@ -46,9 +57,8 @@ describe("UpdateAccountForm", () => {
       email: "new@example.com",
       currentPassword: "password1",
     });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      /ログに確認 URL が出ます/,
-    );
+    expect(pushMock).toHaveBeenCalledWith("/login?confirm=1");
+    expect(refreshMock).toHaveBeenCalled();
   });
 
   it("shows field errors from the API under the matching fields", async () => {

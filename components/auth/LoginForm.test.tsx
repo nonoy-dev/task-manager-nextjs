@@ -38,4 +38,20 @@ describe("LoginForm", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(NETWORK_ERROR_MESSAGE);
   });
+
+  it("shows a login prompt after a successful password reset", () => {
+    render(<LoginForm passwordReset />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "パスワードを再設定しました。新しいパスワードでログインしてください。",
+    );
+  });
+
+  it("asks the user to confirm the new email before login", () => {
+    render(<LoginForm emailConfirmationRequired />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "メールアドレスを更新しました。確認リンクを開いてからログインしてください。開発環境では Rails ログに確認 URL が出ます。",
+    );
+  });
 });

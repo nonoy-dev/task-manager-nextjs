@@ -1,6 +1,6 @@
 import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
-import type { SessionUser } from "@/lib/api/sessions.client";
+import { mapPasswordValidationMessage } from "@/lib/api/mapPasswordValidationMessage";
 
 const PASSWORD_RESET_API_PATH = "/api/password_reset";
 
@@ -8,19 +8,6 @@ type PasswordResetErrorBody = {
   error?: string;
   errors?: unknown;
 };
-
-function mapPasswordValidationMessage(message: string): string {
-  if (message.includes("blank")) {
-    return "パスワードは必須です";
-  }
-  if (message.includes("too short")) {
-    return "パスワードは8文字以上で入力してください";
-  }
-  if (message.includes("letters and numbers")) {
-    return "パスワードは英字と数字を両方含めてください";
-  }
-  return message;
-}
 
 function mapPasswordValidationErrors(
   errors: unknown,
@@ -35,7 +22,7 @@ function mapPasswordValidationErrors(
     return {};
   }
 
-  return { password: mapPasswordValidationMessage(message) };
+  return { password: mapPasswordValidationMessage("password", message) };
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -56,7 +43,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
 export async function completePasswordReset(input: {
   token: string;
   password: string;
-}): Promise<SessionUser> {
+}): Promise<void> {
   const res = await apiFetch(PASSWORD_RESET_API_PATH, {
     method: "PATCH",
     credentials: "include",
@@ -68,7 +55,7 @@ export async function completePasswordReset(input: {
   });
 
   if (res.ok) {
-    return (await res.json()) as SessionUser;
+    return;
   }
 
   const body = (await res.json().catch(() => null)) as

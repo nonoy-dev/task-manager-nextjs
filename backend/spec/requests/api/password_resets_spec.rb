@@ -50,7 +50,7 @@ RSpec.describe "Api::PasswordResets", type: :request do
   end
 
   describe "PATCH /api/password_reset" do
-    it "updates the password, clears the token, and creates a session" do
+    it "updates the password, clears the token, and does not create a session" do
       user = create(
         :user,
         email: "reset@example.com",
@@ -64,16 +64,36 @@ RSpec.describe "Api::PasswordResets", type: :request do
             as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body).to eq(
-        "id" => user.id,
-        "email" => user.email,
-      )
-      expect(session[:user_id]).to eq(user.id)
+      expect(response.parsed_body).to eq("ok" => true)
+      expect(session[:user_id]).to be_nil
 
       user.reload
       expect(user.authenticate("password2")).to eq(user)
       expect(user.reset_password_token).to be_nil
       expect(user.reset_password_sent_at).to be_nil
+    end
+
+    it "confirms an unconfirmed user when the reset succeeds" do
+      user = create(
+        :user,
+        :unconfirmed,
+        email: "pending-reset@example.com",
+        password: "password1",
+        reset_password_token: "reset-token",
+        reset_password_sent_at: Time.current,
+      )
+
+      patch api_password_reset_path,
+            params: { token: "reset-token", password: "password2" },
+            as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(session[:user_id]).to be_nil
+
+      user.reload
+      expect(user).to be_confirmed
+      expect(user.confirmation_token).to be_nil
+      expect(user.authenticate("password2")).to eq(user)
     end
 
     it "returns an error when the token is invalid" do

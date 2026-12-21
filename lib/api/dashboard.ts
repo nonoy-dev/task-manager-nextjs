@@ -19,7 +19,7 @@ function dashboardUrl(): string {
 }
 
 function fetchDashboardError(status: number): Error {
-  if (status === 401) {
+  if (status === 401 || status === 403) {
     return new Error(UNAUTHORIZED_MESSAGE);
   }
   return new Error(SERVER_ERROR_MESSAGE);

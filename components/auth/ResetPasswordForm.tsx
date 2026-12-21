@@ -53,7 +53,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         token,
         password: values.password,
       });
-      router.push("/");
+      router.push("/login?reset=1");
       router.refresh();
     } catch (error) {
       if (isFieldValidationError(error)) {

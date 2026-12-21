@@ -49,9 +49,9 @@ describe("requestPasswordReset", () => {
 });
 
 describe("completePasswordReset", () => {
-  it("patches the token and password and returns the session user", async () => {
+  it("patches the token and password and resolves without a session user", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      mockResponse(200, { id: 3, email: "reset@example.com" }),
+      mockResponse(200, { ok: true }),
     );
 
     await expect(
@@ -59,10 +59,7 @@ describe("completePasswordReset", () => {
         token: "reset-token",
         password: "password2",
       }),
-    ).resolves.toEqual({
-      id: 3,
-      email: "reset@example.com",
-    });
+    ).resolves.toBeUndefined();
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/password_reset",

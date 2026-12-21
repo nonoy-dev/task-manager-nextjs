@@ -23,11 +23,17 @@ module Api
       if current_user.change_email!(params.require(:email))
         confirmation_required = !current_user.confirmed?
         log_confirmation_url(current_user) if confirmation_required
-        render json: {
+        payload = {
           id: current_user.id,
           email: current_user.email,
           confirmation_required: confirmation_required,
-        }, status: :ok
+        }
+        if confirmation_required
+          reset_session
+          request.session_options[:skip] = true
+          cookies.delete("_backend_session")
+        end
+        render json: payload, status: :ok
       else
         render json: { errors: current_user.errors }, status: :unprocessable_content
       end

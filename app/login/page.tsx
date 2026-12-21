@@ -2,7 +2,14 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { fetchSessionUser } from "@/lib/api/sessions.server";
 
-export default async function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{
+    reset?: string | string[];
+    confirm?: string | string[];
+  }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   let isAuthenticated = false;
 
   try {
@@ -16,9 +23,16 @@ export default async function LoginPage() {
     redirect("/");
   }
 
+  const params = await searchParams;
+  const passwordReset = params.reset === "1";
+  const emailConfirmationRequired = params.confirm === "1";
+
   return (
     <main className="mx-auto w-full max-w-md p-4 sm:p-8">
-      <LoginForm />
+      <LoginForm
+        passwordReset={passwordReset}
+        emailConfirmationRequired={emailConfirmationRequired}
+      />
     </main>
   );
 }

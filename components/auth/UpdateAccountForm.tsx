@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { FormTextField } from "@/components/shared/form";
@@ -17,6 +18,7 @@ type UpdateAccountFormProps = {
 };
 
 export function UpdateAccountForm({ initialEmail }: UpdateAccountFormProps) {
+  const router = useRouter();
   const [values, setValues] = useState<UpdateAccountFormValues>({
     email: initialEmail,
     currentPassword: "",
@@ -45,15 +47,17 @@ export function UpdateAccountForm({ initialEmail }: UpdateAccountFormProps) {
         email: values.email.trim(),
         currentPassword: values.currentPassword,
       });
+      if (result.confirmationRequired) {
+        router.push("/login?confirm=1");
+        router.refresh();
+        return;
+      }
+
       setValues({
         email: result.email,
         currentPassword: "",
       });
-      setStatusMessage(
-        result.confirmationRequired
-          ? "メールアドレスを更新しました。開発環境では Rails ログに確認 URL が出ます。そのリンクを開いて確認を完了してください。"
-          : "アカウント情報を更新しました。",
-      );
+      setStatusMessage("アカウント情報を更新しました。");
     } catch (error) {
       if (isFieldValidationError(error)) {
         setErrors(error.fieldErrors);

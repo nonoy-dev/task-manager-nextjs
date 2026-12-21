@@ -21,9 +21,7 @@ module Api
       end
 
       if user.reset_password!(params.require(:password))
-        reset_session
-        session[:user_id] = user.id
-        render json: { id: user.id, email: user.email }, status: :ok
+        render json: { ok: true }, status: :ok
       else
         render json: { errors: user.errors }, status: :unprocessable_content
       end

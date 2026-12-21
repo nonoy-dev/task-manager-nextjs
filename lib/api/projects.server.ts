@@ -16,7 +16,7 @@ function projectsUrl(): string {
 }
 
 function fetchProjectsError(status: number): Error {
-  if (status === 401) {
+  if (status === 401 || status === 403) {
     return new Error(UNAUTHORIZED_MESSAGE);
   }
   return new Error(`プロジェクトの取得に失敗しました (${status})`);

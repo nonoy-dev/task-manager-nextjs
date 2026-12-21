@@ -49,12 +49,9 @@ describe("ResetPasswordForm", () => {
     ).toHaveAttribute("href", "/forgot-password");
   });
 
-  it("submits a new password and redirects home", async () => {
+  it("submits a new password and redirects to login", async () => {
     const user = userEvent.setup();
-    completePasswordResetMock.mockResolvedValueOnce({
-      id: 3,
-      email: "reset@example.com",
-    });
+    completePasswordResetMock.mockResolvedValueOnce(undefined);
 
     render(<ResetPasswordForm token="reset-token" />);
     await user.type(screen.getByLabelText("パスワード"), "password2");
@@ -66,7 +63,7 @@ describe("ResetPasswordForm", () => {
       token: "reset-token",
       password: "password2",
     });
-    expect(pushMock).toHaveBeenCalledWith("/");
+    expect(pushMock).toHaveBeenCalledWith("/login?reset=1");
     expect(refreshMock).toHaveBeenCalled();
   });
 

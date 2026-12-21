@@ -48,9 +48,25 @@ RSpec.describe "Api::User", type: :request do
         expect(user.email).to eq("new@example.com")
         expect(user).not_to be_confirmed
         expect(user.confirmation_token).to be_present
+        expect(session[:user_id]).to be_nil
         expect(Rails.logger).to have_received(:info).with(
           "[email_confirmation] http://localhost:3001/confirm-email?token=#{user.confirmation_token}",
         )
+      end
+
+      it "clears the session cookie when the email changes" do
+        patch api_user_path,
+              params: {
+                email: "new@example.com",
+                current_password: "password1",
+              },
+              as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.cookies["_backend_session"]).to be_blank
+
+        get api_session_path, as: :json
+        expect(response).to have_http_status(:unauthorized)
       end
 
       it "normalizes email before saving" do
@@ -80,6 +96,7 @@ RSpec.describe "Api::User", type: :request do
           "confirmation_required" => false,
         )
         expect(user.reload).to be_confirmed
+        expect(session[:user_id]).to eq(user.id)
       end
 
       it "returns an error when the current password is invalid" do
