@@ -6,10 +6,27 @@ import { useEffect, useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { confirmEmail } from "@/lib/api/emailConfirmations.client";
 import { readApiClientError } from "@/lib/api/errors";
+import type { SessionUser } from "@/lib/api/sessions.client";
 
 type ConfirmEmailClientProps = {
   token: string | null;
 };
+
+const confirmationRequests = new Map<string, Promise<SessionUser>>();
+
+function confirmEmailOnce(token: string): Promise<SessionUser> {
+  const existing = confirmationRequests.get(token);
+  if (existing) {
+    return existing;
+  }
+
+  const request = confirmEmail(token).catch((error: unknown) => {
+    confirmationRequests.delete(token);
+    throw error;
+  });
+  confirmationRequests.set(token, request);
+  return request;
+}
 
 export function ConfirmEmailClient({ token }: ConfirmEmailClientProps) {
   const router = useRouter();
@@ -27,7 +44,7 @@ export function ConfirmEmailClient({ token }: ConfirmEmailClientProps) {
 
     async function run() {
       try {
-        await confirmEmail(token!);
+        await confirmEmailOnce(token!);
         if (cancelled) {
           return;
         }
