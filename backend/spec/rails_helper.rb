@@ -71,4 +71,10 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
+
+  # Keep request specs independent of the login/signup throttle.
+  config.before do
+    Rack::Attack.enabled = false
+    Rack::Attack.cache.store.clear
+  end
 end
