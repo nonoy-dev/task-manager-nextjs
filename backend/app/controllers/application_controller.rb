@@ -20,9 +20,14 @@ class ApplicationController < ActionController::API
   end
 
   def authenticate_user!
-    return if current_user
+    unless current_user
+      render json: { error: "Unauthorized" }, status: :unauthorized
+      return
+    end
 
-    render json: { error: "Unauthorized" }, status: :unauthorized
+    return if current_user.confirmed?
+
+    render json: { error: "Email not confirmed" }, status: :forbidden
   end
 
   def render_friendly_internal_error(exception)

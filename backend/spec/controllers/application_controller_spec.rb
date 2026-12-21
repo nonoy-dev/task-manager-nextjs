@@ -34,6 +34,16 @@ RSpec.describe ApplicationController, type: :controller do
         "email" => user.email,
       )
     end
+
+    it "returns forbidden when the session user is unconfirmed" do
+      unconfirmed = create(:user, :unconfirmed, email: "pending-auth@example.com")
+      session[:user_id] = unconfirmed.id
+
+      get :index
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["error"]).to eq("Email not confirmed")
+    end
   end
 
   describe "unexpected errors" do

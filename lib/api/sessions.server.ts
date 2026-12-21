@@ -25,7 +25,7 @@ export async function fetchSessionUser(): Promise<SessionUser> {
     throw new Error(NETWORK_ERROR_MESSAGE);
   }
 
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     throw new Error(UNAUTHORIZED_MESSAGE);
   }
 

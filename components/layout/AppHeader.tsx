@@ -21,7 +21,13 @@ export async function AppHeader() {
           {isLoggedIn ? <AppHeaderNav /> : null}
         </div>
         {isLoggedIn ? (
-          <div className="shrink-0 self-start sm:self-auto">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 self-start sm:self-auto">
+            <Link
+              href="/account"
+              className="text-sm text-foreground/70 underline hover:text-foreground"
+            >
+              アカウント
+            </Link>
             <LogoutButton />
           </div>
         ) : null}

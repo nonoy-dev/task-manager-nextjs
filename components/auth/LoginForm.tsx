@@ -18,7 +18,15 @@ const initialValues: LoginFormValues = {
   password: "",
 };
 
-export function LoginForm() {
+type LoginFormProps = {
+  passwordReset?: boolean;
+  emailConfirmationRequired?: boolean;
+};
+
+export function LoginForm({
+  passwordReset = false,
+  emailConfirmationRequired = false,
+}: LoginFormProps) {
   const router = useRouter();
   const [values, setValues] = useState<LoginFormValues>(initialValues);
   const [errors, setErrors] = useState<LoginFormErrors>({});
@@ -57,6 +65,17 @@ export function LoginForm() {
     >
       <h1 className="text-lg font-medium">ログイン</h1>
 
+      {passwordReset ? (
+        <p className="mt-4 text-sm text-foreground/70" role="status">
+          パスワードを再設定しました。新しいパスワードでログインしてください。
+        </p>
+      ) : null}
+      {emailConfirmationRequired ? (
+        <p className="mt-4 text-sm text-foreground/70" role="status">
+          メールアドレスを更新しました。確認リンクを開いてからログインしてください。開発環境では Rails ログに確認 URL が出ます。
+        </p>
+      ) : null}
+
       <div className="mt-4 flex flex-col gap-4">
         <FormTextField
           label="メールアドレス"
@@ -84,6 +103,15 @@ export function LoginForm() {
             setErrors((prev) => ({ ...prev, password: undefined }));
           }}
         />
+
+        <p className="text-sm text-foreground/70">
+          <Link
+            href="/forgot-password"
+            className="underline hover:text-foreground"
+          >
+            パスワードを忘れた場合
+          </Link>
+        </p>
 
         {submitError && <ErrorBanner message={submitError} />}
 

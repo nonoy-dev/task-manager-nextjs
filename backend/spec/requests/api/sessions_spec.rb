@@ -65,6 +65,20 @@ RSpec.describe "Api::Sessions", type: :request do
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body["error"]).to eq("Unauthorized")
     end
+
+    it "returns forbidden when the session user is unconfirmed" do
+      post api_session_path,
+           params: { email: user.email, password: "password1" },
+           as: :json
+      user.update_columns(confirmed_at: nil)
+
+      get api_session_path, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["error"]).to eq("Email not confirmed")
+    ensure
+      user.update_columns(confirmed_at: Time.current)
+    end
   end
 
   describe "DELETE /api/session" do

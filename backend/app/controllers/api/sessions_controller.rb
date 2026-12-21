@@ -18,8 +18,10 @@ module Api
     end
 
     def show
-      if current_user
+      if current_user&.confirmed?
         render json: { id: current_user.id, email: current_user.email }
+      elsif current_user
+        render json: { error: "Email not confirmed" }, status: :forbidden
       else
         render json: { error: "Unauthorized" }, status: :unauthorized
       end
