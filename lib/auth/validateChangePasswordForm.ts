@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
-import { PASSWORD_MIN_LENGTH } from "@/lib/auth/validateSignupForm";
+import {
+  currentPasswordFieldSchema,
+  passwordFieldSchema,
+} from "@/lib/auth/authFormFields";
 
 export type ChangePasswordFormValues = {
   currentPassword: string;
@@ -12,30 +15,8 @@ export type ChangePasswordFormErrors = Partial<
 >;
 
 const changePasswordFormSchema = z.object({
-  currentPassword: z.string().refine((value) => value.trim().length > 0, {
-    error: "現在のパスワードは必須です",
-  }),
-  password: z
-    .string()
-    .refine((value) => value.trim().length > 0, {
-      error: "新しいパスワードは必須です",
-    })
-    .refine(
-      (value) =>
-        value.trim().length === 0 || value.length >= PASSWORD_MIN_LENGTH,
-      {
-        error: `パスワードは${PASSWORD_MIN_LENGTH}文字以上で入力してください`,
-      },
-    )
-    .refine(
-      (value) =>
-        value.trim().length === 0 ||
-        value.length < PASSWORD_MIN_LENGTH ||
-        (/[A-Za-z]/.test(value) && /\d/.test(value)),
-      {
-        error: "パスワードは英字と数字を両方含めてください",
-      },
-    ),
+  currentPassword: currentPasswordFieldSchema,
+  password: passwordFieldSchema("新しいパスワードは必須です"),
 });
 
 export function validateChangePasswordValues(

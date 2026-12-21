@@ -1,5 +1,6 @@
 import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
+import { mapPasswordValidationMessage } from "@/lib/api/mapPasswordValidationMessage";
 import type { SessionUser } from "@/lib/api/sessions.client";
 
 const PASSWORD_API_PATH = "/api/password";
@@ -18,22 +19,6 @@ export type ChangePasswordFormErrors = {
   currentPassword?: string;
   password?: string;
 };
-
-function mapPasswordValidationMessage(field: string, message: string): string {
-  if (field === "current_password" && message.includes("invalid")) {
-    return "現在のパスワードが正しくありません";
-  }
-  if (field === "password" && message.includes("blank")) {
-    return "パスワードは必須です";
-  }
-  if (field === "password" && message.includes("too short")) {
-    return "パスワードは8文字以上で入力してください";
-  }
-  if (field === "password" && message.includes("letters and numbers")) {
-    return "パスワードは英字と数字を両方含めてください";
-  }
-  return message;
-}
 
 function mapPasswordValidationErrors(
   errors: unknown,

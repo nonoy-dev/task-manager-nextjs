@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
+import { currentPasswordFieldSchema } from "@/lib/auth/authFormFields";
 
 export type DeleteAccountFormValues = {
   currentPassword: string;
@@ -10,9 +11,7 @@ export type DeleteAccountFormErrors = Partial<
 >;
 
 const deleteAccountFormSchema = z.object({
-  currentPassword: z.string().refine((value) => value.trim().length > 0, {
-    error: "現在のパスワードは必須です",
-  }),
+  currentPassword: currentPasswordFieldSchema,
 });
 
 export function validateDeleteAccountValues(

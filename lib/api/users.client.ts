@@ -1,6 +1,7 @@
 import { RATE_LIMITED_MESSAGE } from "@/lib/api/errors";
 import { FieldValidationError } from "@/lib/api/fieldValidationError";
 import { apiFetch } from "@/lib/api/http";
+import { mapPasswordValidationMessage } from "@/lib/api/mapPasswordValidationMessage";
 import type { SessionUser } from "@/lib/api/sessions.client";
 import type { SignupFormErrors } from "@/lib/auth/validateSignupForm";
 
@@ -36,20 +37,8 @@ function mapUserValidationMessage(field: string, message: string): string {
   if (field === "email" && message.includes("invalid")) {
     return "メールアドレスの形式が正しくありません";
   }
-  if (field === "current_password" && message.includes("invalid")) {
-    return "現在のパスワードが正しくありません";
-  }
-  if (field === "password" && message.includes("blank")) {
-    return "パスワードは必須です";
-  }
-  if (field === "password" && message.includes("too short")) {
-    return "パスワードは8文字以上で入力してください";
-  }
-  if (
-    field === "password" &&
-    message.includes("letters and numbers")
-  ) {
-    return "パスワードは英字と数字を両方含めてください";
+  if (field === "current_password" || field === "password") {
+    return mapPasswordValidationMessage(field, message);
   }
   return message;
 }
@@ -196,7 +185,7 @@ export async function deleteCurrentUser(
     }),
   });
 
-  if (res.ok || res.status === 204) {
+  if (res.ok) {
     return;
   }
 

@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { formErrorsFromZod } from "@/lib/forms/formErrorsFromZod";
+import {
+  currentPasswordFieldSchema,
+  emailFieldSchema,
+} from "@/lib/auth/authFormFields";
 
 export type UpdateAccountFormValues = {
   email: string;
@@ -10,24 +14,9 @@ export type UpdateAccountFormErrors = Partial<
   Record<keyof UpdateAccountFormValues, string>
 >;
 
-const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const updateAccountFormSchema = z.object({
-  email: z
-    .string()
-    .refine((value) => value.trim().length > 0, {
-      error: "メールアドレスは必須です",
-    })
-    .refine(
-      (value) =>
-        value.trim().length === 0 || EMAIL_FORMAT.test(value.trim()),
-      {
-        error: "メールアドレスの形式が正しくありません",
-      },
-    ),
-  currentPassword: z.string().refine((value) => value.trim().length > 0, {
-    error: "現在のパスワードは必須です",
-  }),
+  email: emailFieldSchema,
+  currentPassword: currentPasswordFieldSchema,
 });
 
 export function validateUpdateAccountValues(
