@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { fetchSessionUser } from "@/lib/api/sessions.server";
+import { firstSearchParam } from "@/lib/auth/firstSearchParam";
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -24,8 +25,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   const params = await searchParams;
-  const passwordReset = params.reset === "1";
-  const emailConfirmationRequired = params.confirm === "1";
+  const passwordReset = firstSearchParam(params.reset) === "1";
+  const emailConfirmationRequired = firstSearchParam(params.confirm) === "1";
 
   return (
     <main className="mx-auto w-full max-w-md p-4 sm:p-8">
