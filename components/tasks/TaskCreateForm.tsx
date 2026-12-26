@@ -1,33 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
-import {
-  FormDateField,
-  FormSelect,
-  FormTextArea,
-  FormTextField,
-} from "@/components/shared/form";
 import { createTask } from "@/lib/api/tasks.client";
-import { projectSelectOptions } from "@/lib/tasks/projectSelectOptions";
-import {
-  prepareTaskFormValues,
-  taskSubmitErrorState,
-} from "@/lib/tasks/taskFormSubmit";
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from "@/lib/tasks/taskLabels";
-import {
-  DESCRIPTION_MAX_LENGTH,
-  TITLE_MAX_LENGTH,
-  todayDateString,
-  validateFormValues,
-  type TaskFormErrors,
-  type TaskFormValues,
-} from "@/lib/tasks/validateTaskForm";
-import { TaskTagsField } from "./TaskTagsField";
+import { useTaskForm } from "@/lib/hooks/useTaskForm";
+import type { TaskFormValues } from "@/lib/tasks/validateTaskForm";
+import { TaskFormFields } from "./TaskFormFields";
 
 const initialValues: TaskFormValues = {
   title: "",
@@ -54,46 +32,29 @@ export function TaskCreateForm({
   onCancel,
 }: TaskCreateFormProps) {
   const router = useRouter();
-  const [values, setValues] = useState<TaskFormValues>(initialValues);
-  const projectOptions = projectSelectOptions(projects);
-  const [errors, setErrors] = useState<TaskFormErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    values,
+    errors,
+    submitError,
+    isSubmitting,
+    setField,
+    setTags,
+    reset,
+    submitForm,
+  } = useTaskForm(initialValues);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const nextValues = prepareTaskFormValues(values);
-    setValues(nextValues);
-
-    const nextErrors = validateFormValues(nextValues);
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
-    setSubmitError(null);
-    setIsSubmitting(true);
-
-    try {
-      await createTask(nextValues);
-      setValues(initialValues);
-      onCreated();
-      router.refresh();
-    } catch (error) {
-      const submitState = taskSubmitErrorState(
-        error,
-        "タスクの作成に失敗しました",
-      );
-      if (submitState.fieldErrors) {
-        setErrors(submitState.fieldErrors);
-        return;
-      }
-      setSubmitError(submitState.submitError ?? null);
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submitForm({
+      submit: createTask,
+      fallbackError: "タスクの作成に失敗しました",
+      onSuccess: () => {
+        reset();
+        onCreated();
+        router.refresh();
+      },
+    });
   }
 
   return (
@@ -101,80 +62,13 @@ export function TaskCreateForm({
       <h2 className="text-lg font-medium">タスク作成</h2>
 
       <div className="mt-4 flex flex-col gap-4">
-        <FormTextField
-          label="タイトル"
-          value={values.title}
-          maxLength={TITLE_MAX_LENGTH}
-          error={errors.title}
-          onChange={(title) => {
-            setValues((prev) => ({ ...prev, title }));
-            setErrors((prev) => ({ ...prev, title: undefined }));
-          }}
-        />
-
-        <FormTextArea
-          label="説明"
-          value={values.description}
-          maxLength={DESCRIPTION_MAX_LENGTH}
-          error={errors.description}
-          onChange={(description) => {
-            setValues((prev) => ({ ...prev, description }));
-            setErrors((prev) => ({ ...prev, description: undefined }));
-          }}
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormSelect
-            label="ステータス"
-            value={values.status}
-            options={TASK_STATUS_OPTIONS}
-            onChange={(status) =>
-              setValues((prev) => ({ ...prev, status }))
-            }
-          />
-
-          <FormSelect
-            label="優先度"
-            value={values.priority}
-            options={TASK_PRIORITY_OPTIONS}
-            onChange={(priority) =>
-              setValues((prev) => ({ ...prev, priority }))
-            }
-          />
-        </div>
-
-        <FormDateField
-          label="期限"
-          value={values.dueDate}
-          min={todayDateString()}
-          error={errors.dueDate}
-          onChange={(dueDate) => {
-            setValues((prev) => ({ ...prev, dueDate }));
-            setErrors((prev) => ({ ...prev, dueDate: undefined }));
-          }}
-        />
-
-        <FormSelect
-          label="プロジェクト"
-          value={values.projectId}
-          options={projectOptions}
-          hint="タスクをまとめる単位です。未分類のままでも保存できます。"
-          error={errors.projectId}
-          onChange={(projectId) => {
-            setValues((prev) => ({ ...prev, projectId }));
-            setErrors((prev) => ({ ...prev, projectId: undefined }));
-          }}
-        />
-
-        <TaskTagsField
-          tags={values.tags}
-          draft={values.tagDraft}
+        <TaskFormFields
+          values={values}
+          errors={errors}
+          projects={projects}
           existingTags={existingTags}
-          error={errors.tags}
-          onChange={({ tags, draft }) => {
-            setValues((prev) => ({ ...prev, tags, tagDraft: draft }));
-            setErrors((prev) => ({ ...prev, tags: undefined }));
-          }}
+          onFieldChange={setField}
+          onTagsChange={setTags}
         />
 
         {submitError && <ErrorBanner message={submitError} />}
